@@ -2,7 +2,7 @@ import Link from "next/link";
 import { logout } from "@/app/actions/auth";
 import { PlusIcon } from "@/components/icons";
 
-export function AdminNav({ active }: { active: "pending" | "posts" }) {
+export function AdminNav({ active }: { active: "pending" | "posts" | "categories" }) {
   return (
     <header className="border-b border-line-strong bg-paper/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
@@ -33,6 +33,16 @@ export function AdminNav({ active }: { active: "pending" | "posts" }) {
               }`}
             >
               线报管理
+            </Link>
+            <Link
+              href="/admin/categories"
+              className={`inline-flex h-8 items-center border-b-2 ${
+                active === "categories"
+                  ? "border-brand font-semibold text-ink"
+                  : "border-transparent text-ink-2 hover:text-ink"
+              }`}
+            >
+              分类管理
             </Link>
           </nav>
         </div>

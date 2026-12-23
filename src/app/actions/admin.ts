@@ -1,10 +1,10 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { eq, or } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
-import { posts, submissions } from "@/db/schema";
+import { categories, posts, submissions } from "@/db/schema";
 import { requireSession } from "@/lib/auth";
 
 type Validity = "timed" | "longterm" | "oneshot";
@@ -35,6 +35,69 @@ function revalidateAll() {
   revalidatePath("/");
   revalidatePath("/admin");
   revalidatePath("/admin/posts");
+  revalidatePath("/admin/categories");
+}
+
+const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+function readCategoryForm(formData: FormData) {
+  const name = String(formData.get("name") ?? "").trim();
+  const slug = String(formData.get("slug") ?? "").trim().toLowerCase();
+  const sortOrderRaw = Number(formData.get("sortOrder"));
+  const sortOrder = Number.isFinite(sortOrderRaw) ? Math.trunc(sortOrderRaw) : 0;
+  if (!name || name.length > 20 || !SLUG_RE.test(slug) || slug.length > 30) {
+    return null;
+  }
+  return { name, slug, sortOrder };
+}
+
+/** 新建分类 */
+export async function createCategory(formData: FormData): Promise<void> {
+  await requireSession();
+  const data = readCategoryForm(formData);
+  if (!data) return;
+  const exists = await db
+    .select({ id: categories.id })
+    .from(categories)
+    .where(or(eq(categories.slug, data.slug), eq(categories.name, data.name)))
+    .limit(1);
+  if (exists.length > 0) return;
+  await db.insert(categories).values(data);
+  revalidateAll();
+}
+
+/** 修改分类名称 / slug / 排序 */
+export async function updateCategory(id: number, formData: FormData): Promise<void> {
+  await requireSession();
+  const data = readCategoryForm(formData);
+  if (!data) return;
+  const others = await db
+    .select({ id: categories.id, slug: categories.slug, name: categories.name })
+    .from(categories);
+  const target = others.find((c) => c.id === id);
+  if (!target) return;
+  const clash = others.some(
+    (c) => c.id !== id && (c.slug === data.slug || c.name === data.name),
+  );
+  if (clash) return;
+  await db.update(categories).set(data).where(eq(categories.id, id));
+  revalidateAll();
+}
+
+/** 删除分类：仍被线报或提交引用时不允许删除 */
+export async function deleteCategory(id: number): Promise<void> {
+  await requireSession();
+  const [usedByPost, usedBySub] = await Promise.all([
+    db.select({ id: posts.id }).from(posts).where(eq(posts.categoryId, id)).limit(1),
+    db
+      .select({ id: submissions.id })
+      .from(submissions)
+      .where(eq(submissions.categoryId, id))
+      .limit(1),
+  ]);
+  if (usedByPost.length > 0 || usedBySub.length > 0) return;
+  await db.delete(categories).where(eq(categories.id, id));
+  revalidateAll();
 }
 
 function readPostForm(formData: FormData) {
