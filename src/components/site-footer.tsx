@@ -3,7 +3,7 @@ import Link from "next/link";
 export function SiteFooter() {
   return (
     <footer className="mt-12 border-t border-line-strong">
-      <div className="mx-auto max-w-6xl px-4 py-8 text-[12px] leading-[1.7] text-ink-3">
+      <div className="mx-auto max-w-6xl px-4 pb-20 pt-8 text-[12px] leading-[1.7] text-ink-3 lg:pb-8">
         <p className="font-medium text-ink-2">免责声明</p>
         <p className="mt-1 max-w-3xl">
           本站仅整理公开的优惠信息，活动规则、价格与库存以活动方官方页面为准。参与前请仔细阅读官方规则，不要向任何人提供密码或验证码。

@@ -80,7 +80,7 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
     <main className="mx-auto max-w-6xl px-4 py-5 sm:py-8 lg:grid lg:grid-cols-12 lg:gap-10">
       <div className="min-w-0 lg:col-span-8">
         {/* 搜索 */}
-        <SearchFilter initialQ={q} categorySlug={validSlug} />
+        <SearchFilter key={`${validSlug ?? ""}|${q}`} initialQ={q} categorySlug={validSlug} />
 
         {hasActiveFilter && (
           <p className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ink-2">
@@ -101,7 +101,7 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
         )}
 
         <FeaturedSection posts={featured} />
-        <TimelineList posts={timeline} />
+        {!(hasActiveFilter && pagePosts.length === 0) && <TimelineList posts={timeline} />}
 
         {hasActiveFilter && pagePosts.length === 0 && (
           <div className="mt-4 border border-dashed border-ink/25 px-4 py-5 text-center">
