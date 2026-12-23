@@ -38,9 +38,6 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams;
   const categorySlug = firstParam(sp.c) || undefined;
   const q = firstParam(sp.q);
-  const vendor = firstParam(sp.vendor) || undefined;
-  const offerType = firstParam(sp.type) || undefined;
-  const tag = firstParam(sp.tag) || undefined;
   const pageRaw = Number(firstParam(sp.page));
   const page = Number.isInteger(pageRaw) && pageRaw > 1 ? Math.min(pageRaw, 50) : 1;
 
@@ -50,9 +47,6 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
       categorySlug,
       includeExpired: true,
       q: q || undefined,
-      vendor,
-      offerType,
-      tag,
       limit: page * PAGE_SIZE + 1,
     }),
   ]);
@@ -76,28 +70,17 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
     const params = new URLSearchParams();
     if (validSlug) params.set("c", validSlug);
     if (q) params.set("q", q);
-    if (vendor) params.set("vendor", vendor);
-    if (offerType) params.set("type", offerType);
-    if (tag) params.set("tag", tag);
     if (n > 1) params.set("page", String(n));
     const qs = params.toString();
     return qs ? `/?${qs}` : "/";
   };
-  const activeFilters: string[] = [];
-  if (q) activeFilters.push(`搜索「${q}」`);
-  if (vendor) activeFilters.push(`厂商/平台：${vendor}`);
-  if (offerType) activeFilters.push(`类型：${offerType}`);
-  if (tag) activeFilters.push(`标签：${tag}`);
-  const hasActiveFilter = Boolean(activeCategory || activeFilters.length > 0);
+  const hasActiveFilter = Boolean(activeCategory || q);
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-5 sm:py-8 lg:grid lg:grid-cols-12 lg:gap-10">
       <div className="min-w-0 lg:col-span-8">
-        {/* 搜索 + 筛选（组合） */}
-        <SearchFilter
-          initial={{ q, vendor: vendor ?? "", type: offerType ?? "", tag: tag ?? "" }}
-          categorySlug={validSlug}
-        />
+        {/* 搜索 */}
+        <SearchFilter initialQ={q} categorySlug={validSlug} />
 
         {hasActiveFilter && (
           <p className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ink-2">
@@ -106,12 +89,11 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
                 分类：<b className="font-semibold text-ink">{activeCategory.name}</b>
               </span>
             )}
-            {activeFilters.map((f) => (
-              <span key={f}>
-                <span className="mr-2 text-ink-4">·</span>
-                <b className="font-semibold text-ink">{f}</b>
+            {q && (
+              <span>
+                搜索：<b className="font-semibold text-ink">「{q}」</b>
               </span>
-            ))}
+            )}
             <Link href="/" className="ml-1 text-brand hover:text-brand-dark">
               清除全部
             </Link>
@@ -124,7 +106,7 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
         {hasActiveFilter && pagePosts.length === 0 && (
           <div className="mt-4 border border-dashed border-ink/25 px-4 py-5 text-center">
             <p className="text-[13px] text-ink-2">
-              当前条件下没有找到线报，可以换个条件或试试这些分类：
+              没有找到与「{q}」相关的线报，可以试试这些分类：
             </p>
             <div className="mt-3 flex flex-wrap justify-center gap-2">
               {categories.map((c) => (

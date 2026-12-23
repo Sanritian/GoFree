@@ -19,7 +19,7 @@ export function CategoryTabs({ categories }: { categories: Category[] }) {
   const linkTo = (slug?: string) => {
     const params = new URLSearchParams();
     if (slug) params.set("c", slug);
-    for (const key of ["q", "vendor", "type", "tag"]) {
+    for (const key of ["q"]) {
       const v = searchParams.get(key);
       if (v) params.set(key, v);
     }

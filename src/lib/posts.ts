@@ -79,9 +79,6 @@ export async function getPublishedPosts(opts?: {
   includeExpired?: boolean;
   q?: string;
   limit?: number;
-  vendor?: string;
-  tag?: string;
-  offerType?: string;
 }): Promise<PostWithCategory[]> {
   const now = new Date();
   const conditions = [
@@ -92,16 +89,6 @@ export async function getPublishedPosts(opts?: {
   ];
   if (opts?.categorySlug) {
     conditions.push(eq(categories.slug, opts.categorySlug));
-  }
-  if (opts?.vendor) {
-    conditions.push(eq(posts.vendor, opts.vendor));
-  }
-  if (opts?.offerType) {
-    conditions.push(eq(posts.offerType, opts.offerType));
-  }
-  if (opts?.tag) {
-    const escapedTag = opts.tag.replace(/[%_\\]/g, (m) => `\\${m}`);
-    conditions.push(like(posts.tags, `%${escapedTag}%`));
   }
   const q = opts?.q?.trim();
   if (q) {
