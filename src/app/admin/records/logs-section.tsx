@@ -52,10 +52,7 @@ export async function LogsSection() {
 
   return (
     <>
-      <main className="mx-auto max-w-6xl px-4 py-6">
-        <h1 className="font-serif text-[22px] font-bold">
-          操作日志 <span className="text-[14px] font-normal text-ink-3">最近 {rows.length} 条</span>
-        </h1>
+      <div>
         {rows.length === 0 ? (
           <p className="mt-6 text-[13px] text-ink-3">还没有操作记录。</p>
         ) : (
@@ -89,7 +86,7 @@ export async function LogsSection() {
             </table>
           </div>
         )}
-      </main>
+      </div>
     </>
   );
 }

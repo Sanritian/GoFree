@@ -52,6 +52,9 @@ async function RecordsContent({ searchParams }: { searchParams: SearchParams }) 
             </Link>
           ))}
         </div>
+        <h1 className="mt-4 font-serif text-[22px] font-bold">
+          {TABS.find((t) => t.key === tab)?.label}
+        </h1>
         <div className="mt-4">
           {tab === "history" && <HistorySection />}
           {tab === "logs" && <LogsSection />}

@@ -39,12 +39,11 @@ export async function FeedbacksSection() {
 
   return (
     <>
-      <main className="mx-auto max-w-6xl px-4 py-6">
+      <div>
         <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h1 className="font-serif text-[22px] font-bold">
-            纠错反馈{" "}
-            <span className="text-[14px] font-normal text-ink-3">待处理 {pendingCount} 条</span>
-          </h1>
+          <p className="text-[13px] text-ink-3">
+            待处理 {pendingCount} 条 · 共 {rows.length} 条
+          </p>
           <a
             href="/admin/export?format=csv&type=feedbacks"
             className="text-[13px] text-brand hover:text-brand-dark"
@@ -121,7 +120,7 @@ export async function FeedbacksSection() {
             })}
           </div>
         )}
-      </main>
+      </div>
     </>
   );
 }

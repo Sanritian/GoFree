@@ -70,7 +70,7 @@ export async function StatsSection() {
     const key = dayKeyCN(d);
     days.push({
       key,
-      label: `${d.getMonth() + 1}/${d.getDate()}`,
+      label: new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", month: "numeric", day: "numeric" }).format(d),
       count: subs.filter((s) => dayKeyCN(s.createdAt) === key).length,
     });
   }
@@ -137,10 +137,8 @@ export async function StatsSection() {
 
   return (
     <>
-      <main className="mx-auto max-w-6xl px-4 py-6">
-        <h1 className="font-serif text-[22px] font-bold">数据统计</h1>
-
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <div>
+        <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {cards.map((c) => (
             <div key={c.label} className="border border-line-strong bg-surface px-4 py-3">
               <p className="text-[12px] text-ink-3">{c.label}</p>
@@ -255,7 +253,7 @@ export async function StatsSection() {
             </div>
           )}
         </section>
-      </main>
+      </div>
     </>
   );
 }

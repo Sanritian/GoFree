@@ -32,11 +32,7 @@ export async function HistorySection() {
 
   return (
     <>
-      <main className="mx-auto max-w-6xl px-4 py-6">
-        <h1 className="font-serif text-[22px] font-bold">
-          审核历史{" "}
-          <span className="text-[14px] font-normal text-ink-3">最近 {rows.length} 条</span>
-        </h1>
+      <div>
         <p className="mt-1 text-[13px] text-ink-3">
           已通过 / 已驳回的提交记录。误操作可点「恢复待审」：已通过的会同时把生成的线报移入回收站，回到待审队列重新处理。
         </p>
@@ -130,7 +126,7 @@ export async function HistorySection() {
             </table>
           </div>
         )}
-      </main>
+      </div>
     </>
   );
 }
