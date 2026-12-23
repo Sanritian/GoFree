@@ -49,7 +49,7 @@ function dayKeyCN(d: Date): string {
  * 公开只读接口：返回全部已发布线报（默认不分页）。
  * 查询参数（均可选）：
  * - category=分类 slug；q=关键词；includeExpired=1 含已失效
- * - date=YYYY-MM-DD（按发布时间筛选某一天，北京时间）；today=1（等同于 date=今天北京时间）
+ * - date=YYYY-MM-DD（按发布时间筛选某一天，北京时间）；today=1（今天）；yesterday=1（昨天）
  * - limit / offset 分页
  */
 export async function GET(request: NextRequest) {
@@ -67,16 +67,19 @@ export async function GET(request: NextRequest) {
     (sp.get("includeExpired") ?? "").toLowerCase(),
   );
 
-  // 日期筛选：date=YYYY-MM-DD 或 today=1（北京时间）
-  const todayFlag = ["1", "true", "yes"].includes(
-    (sp.get("today") ?? "").toLowerCase(),
-  );
+  // 日期筛选：date=YYYY-MM-DD / today=1 / yesterday=1（均按北京时间）
+  const isTruthy = (v: string | null) =>
+    ["1", "true", "yes"].includes((v ?? "").toLowerCase());
+  const todayFlag = isTruthy(sp.get("today"));
+  const yesterdayFlag = isTruthy(sp.get("yesterday"));
   const dateRaw = sp.get("date")?.trim() || "";
   const targetDate = todayFlag
     ? dayKeyCN(new Date())
-    : /^\d{4}-\d{2}-\d{2}$/.test(dateRaw)
-      ? dateRaw
-      : "";
+    : yesterdayFlag
+      ? dayKeyCN(new Date(Date.now() - 86400000))
+      : /^\d{4}-\d{2}-\d{2}$/.test(dateRaw)
+        ? dateRaw
+        : "";
 
   const limitRaw = Number(sp.get("limit"));
   const offsetRaw = Number(sp.get("offset"));
