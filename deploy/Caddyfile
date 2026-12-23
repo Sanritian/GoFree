@@ -1,0 +1,5 @@
+# 把 example.com 换成你的域名，并把 DNS A 记录指向服务器公网 IP
+example.com {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:3000
+}
