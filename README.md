@@ -164,5 +164,6 @@ docs/                           # 设计方向与首页原型
 ## 🚢 部署
 
 - **自建 VPS（推荐起步）**：完整步骤见 [`docs/deploy.md`](docs/deploy.md)，配套文件在 `deploy/`（`gofree.service`、`Caddyfile`）：Node 22 + `next build/start` + Caddy 自动 HTTPS + systemd + cron 每日备份。
+- **Docker 部署**：见 [`docs/deploy-docker.md`](docs/deploy-docker.md)，已提供 `Dockerfile` 和 `docker-compose.yml`，`docker compose up -d --build` 即可（数据与备份挂载到宿主机 `./data`、`./backups`）。
 - **Serverless（如 Vercel）**：本地 SQLite 文件不持久，需把 `DATABASE_URL` 切到 [Turso](https://turso.tech)（`libsql://...` 并配置 token）。
 - 备案：先用海外/香港节点上线，备案完成后迁移。
