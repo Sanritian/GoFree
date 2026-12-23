@@ -45,21 +45,12 @@ export const posts = sqliteTable("posts", {
   value: text("value"),
   /** 兑换码 / 优惠码 */
   code: text("code"),
-  riskNote: text("risk_note"),
   /** 通用标签，逗号分隔 */
   tags: text("tags"),
-  /** 库存状态：available | low | gone */
-  stockStatus: text("stock_status").notNull().default("available"),
   /** 最后核验时间 */
   verifiedAt: integer("verified_at", { mode: "timestamp" }),
-  /** 可信度：tested | official | community */
-  trustLevel: text("trust_level"),
   /** 是否含邀请码 / 返利链接 */
   hasReferral: integer("has_referral", { mode: "boolean" }).notNull().default(false),
-  /** 域名后缀，如 .me / .tech / 子域名 */
-  suffix: text("suffix"),
-  /** 续费价格 / 续费说明 */
-  renewalPrice: text("renewal_price"),
   createdAt: integer("created_at", { mode: "timestamp" })
     .notNull()
     .default(sql`(unixepoch())`),
@@ -88,11 +79,8 @@ export const submissions = sqliteTable("submissions", {
   requirements: text("requirements"),
   value: text("value"),
   code: text("code"),
-  riskNote: text("risk_note"),
   tags: text("tags"),
   hasReferral: integer("has_referral", { mode: "boolean" }).notNull().default(false),
-  suffix: text("suffix"),
-  renewalPrice: text("renewal_price"),
   status: text("status", { enum: ["pending", "approved", "rejected"] })
     .notNull()
     .default("pending"),

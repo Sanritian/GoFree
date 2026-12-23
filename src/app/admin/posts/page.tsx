@@ -61,7 +61,6 @@ async function AdminPostsContent({ searchParams }: { searchParams: SearchParams 
         deletedAt: posts.deletedAt,
         vendor: posts.vendor,
         value: posts.value,
-        stockStatus: posts.stockStatus,
         verifiedAt: posts.verifiedAt,
         publishedAt: posts.publishedAt,
         isExpiredSql: sql<number>`case when ${posts.endedAt} is not null or (${posts.validity} = 'timed' and ${posts.expiresAt} is not null and ${posts.expiresAt} <= unixepoch()) then 1 else 0 end`,
@@ -100,7 +99,6 @@ async function AdminPostsContent({ searchParams }: { searchParams: SearchParams 
       categoryName: p.categoryName,
       vendor: p.vendor,
       value: p.value,
-      stockStatus: p.stockStatus,
       verifiedAtLabel: p.verifiedAt
         ? p.verifiedAt.toLocaleString("zh-CN", { timeZone: "Asia/Shanghai", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })
         : "",

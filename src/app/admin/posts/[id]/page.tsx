@@ -70,13 +70,8 @@ async function EditPostContent({ params }: { params: Promise<{ id: string }> }) 
               requirements: post.requirements ? post.requirements.split(",").filter(Boolean) : [],
               value: post.value,
               code: post.code,
-              riskNote: post.riskNote,
               tags: post.tags,
-              stockStatus: post.stockStatus,
-              trustLevel: post.trustLevel,
               hasReferral: post.hasReferral,
-              suffix: post.suffix,
-              renewalPrice: post.renewalPrice,
             }}
           />
         </div>

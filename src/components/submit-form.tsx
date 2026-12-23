@@ -75,14 +75,11 @@ function SubmitFormInner({
           .filter(Boolean),
         value: String(formData.get("value") ?? "").trim(),
         code: String(formData.get("code") ?? "").trim(),
-        riskNote: String(formData.get("riskNote") ?? "").trim(),
         tags: String(formData.get("tags") ?? "")
           .split(/[,，\n]+/)
           .map((s) => s.trim())
           .filter(Boolean),
         hasReferral: formData.get("hasReferral") === "on",
-        suffix: String(formData.get("suffix") ?? "").trim(),
-        renewalPrice: String(formData.get("renewalPrice") ?? "").trim(),
       };
       const honeypot = String(formData.get("website") ?? "");
       const res = await createSubmission(input, honeypot, startedAt.current);
@@ -284,32 +281,6 @@ function SubmitFormInner({
           </div>
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
-              <label htmlFor="suffix" className="block text-[13px] font-medium">
-                域名后缀 <span className="font-normal text-ink-3">（域名类填写）</span>
-              </label>
-              <input
-                id="suffix"
-                name="suffix"
-                maxLength={30}
-                placeholder="如 .me / .tech / 免费子域名"
-                className="field mt-1.5 font-mono text-[13px]"
-              />
-            </div>
-            <div>
-              <label htmlFor="renewalPrice" className="block text-[13px] font-medium">
-                续费价格 <span className="font-normal text-ink-3">（域名类填写）</span>
-              </label>
-              <input
-                id="renewalPrice"
-                name="renewalPrice"
-                maxLength={80}
-                placeholder="如：首年免费，续费 ¥69/年"
-                className="field mt-1.5"
-              />
-            </div>
-          </div>
-          <div className="grid gap-5 sm:grid-cols-2">
-            <div>
               <label htmlFor="code" className="block text-[13px] font-medium">
                 兑换码 / 优惠码
               </label>
@@ -333,18 +304,6 @@ function SubmitFormInner({
                 className="field mt-1.5"
               />
             </div>
-          </div>
-          <div>
-            <label htmlFor="riskNote" className="block text-[13px] font-medium">
-              风险提示
-            </label>
-            <input
-              id="riskNote"
-              name="riskNote"
-              maxLength={300}
-              placeholder="如：需绑卡、自动续费、可能封号、数据可能用于训练"
-              className="field mt-1.5"
-            />
           </div>
           <label className="flex items-center gap-2 text-[13px]">
             <input type="checkbox" name="hasReferral" />

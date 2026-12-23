@@ -9,7 +9,7 @@ import { requireSession } from "@/lib/auth";
 import { SETTING_KEYS } from "@/lib/settings";
 import { logAudit } from "@/lib/audit";
 import { notifyNewSubmission } from "@/lib/notify";
-import { joinTags, parseList, STOCK_STATUS } from "@/lib/ai";
+import { joinTags, parseList } from "@/lib/ai";
 
 type Validity = "timed" | "longterm" | "oneshot";
 
@@ -72,19 +72,12 @@ function readPostForm(formData: FormData) {
   ).map((s) => s.slice(0, 20));
   const value = String(formData.get("value") ?? "").trim().slice(0, 60) || null;
   const code = String(formData.get("code") ?? "").trim().slice(0, 120) || null;
-  const riskNote = String(formData.get("riskNote") ?? "").trim().slice(0, 300) || null;
   const tags = joinTags(
     String(formData.get("tags") ?? "")
       .split(/[,，\n]+/)
       .map((s) => s.trim()),
   );
-  const stockRaw = String(formData.get("stockStatus") ?? "available");
-  const stockStatus = stockRaw in STOCK_STATUS ? stockRaw : "available";
-  const trustRaw = String(formData.get("trustLevel") ?? "").trim();
-  const trustLevel = ["tested", "official", "community"].includes(trustRaw) ? trustRaw : null;
   const hasReferral = formData.get("hasReferral") === "on";
-  const suffix = String(formData.get("suffix") ?? "").trim().slice(0, 30) || null;
-  const renewalPrice = String(formData.get("renewalPrice") ?? "").trim().slice(0, 80) || null;
 
   return {
     title,
@@ -101,13 +94,8 @@ function readPostForm(formData: FormData) {
     requirements: requirementsRaw.length > 0 ? requirementsRaw.join(",") : null,
     value,
     code,
-    riskNote,
     tags,
-    stockStatus,
-    trustLevel,
     hasReferral,
-    suffix,
-    renewalPrice,
   };
 }
 
@@ -174,17 +162,6 @@ export async function confirmPostValid(id: number): Promise<void> {
   revalidateAll();
 }
 
-/** 设置库存状态：available | low | gone */
-export async function setPostStock(id: number, status: string): Promise<void> {
-  const session = await requireSession();
-  if (!(status in STOCK_STATUS)) return;
-  await db
-    .update(posts)
-    .set({ stockStatus: status, updatedAt: new Date() })
-    .where(eq(posts.id, id));
-  await logAudit(session.username, "set_stock", "post", id, status);
-  revalidateAll();
-}
 
 /** 草稿 / 定时线报立即上线 */
 export async function publishPostNow(id: number): Promise<void> {
@@ -368,11 +345,8 @@ export async function approveSubmission(id: number): Promise<void> {
       requirements: sub.requirements,
       value: sub.value,
       code: sub.code,
-      riskNote: sub.riskNote,
       tags: sub.tags,
       hasReferral: sub.hasReferral,
-      suffix: sub.suffix,
-      renewalPrice: sub.renewalPrice,
       isFeatured: false,
       isDisabled: false,
       isDraft: false,

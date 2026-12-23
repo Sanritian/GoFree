@@ -13,7 +13,6 @@ import { DetailSkeleton } from "@/components/skeleton";
 import { MaintenanceScreen } from "@/components/maintenance";
 import { getSettings } from "@/lib/settings";
 import { CopyCodeButton } from "@/components/copy-code";
-import { labelOf, STOCK_STATUS, TRUST_LEVELS } from "@/lib/ai";
 
 type Params = Promise<{ id: string }>;
 
@@ -106,9 +105,6 @@ async function PostContentWrapper({ params }: { params: Params }) {
         <div className="mt-4 flex flex-wrap items-center gap-x-1.5 gap-y-1">
           <span className="tag">{post.categoryName}</span>
           {post.vendor && <span className="tag border-ink/40 text-ink">{post.vendor}</span>}
-          {post.suffix && (
-            <span className="tag border-ink/40 font-mono text-ink">{post.suffix}</span>
-          )}
           {post.value && (
             <span className="tag border-brand/40 bg-brand-soft text-brand-dark">{post.value}</span>
           )}
@@ -154,11 +150,6 @@ async function PostContentWrapper({ params }: { params: Params }) {
             </Link>
           </div>
         )}
-        {!expired && post.stockStatus === "gone" && (
-          <div className="mt-4 border border-line bg-dead-soft px-4 py-2.5 text-[13px] text-ink-2">
-            这条线报的名额已抢光，以下内容仅作参考，后续可能补货。
-          </div>
-        )}
         {post.hasReferral && (
           <div className="mt-4 border border-warn/30 bg-warn-soft px-4 py-2.5 text-[13px] text-ink-2">
             注意：本条链接包含邀请码 / 返利参数，通过链接注册可能给分享者带来奖励，不影响你的权益。
@@ -173,12 +164,7 @@ async function PostContentWrapper({ params }: { params: Params }) {
             <CopyCodeButton code={post.code} />
           </div>
         )}
-        {post.riskNote && (
-          <div className="mt-4 border-l-4 border-brand bg-brand-soft px-4 py-3">
-            <p className="text-[11px] font-semibold tracking-[0.15em] text-brand-dark">风险提示</p>
-            <p className="mt-1 text-[14px] leading-[1.7] text-ink">{post.riskNote}</p>
-          </div>
-        )}
+
 
         {/* 倒计时条（吸顶） */}
         <div
@@ -326,11 +312,7 @@ function ActionCard({
     offerType: string | null;
     requirements: string[];
     value: string | null;
-    stockStatus: string;
-    trustLevel: string | null;
     verifiedAt: Date | null;
-    suffix: string | null;
-    renewalPrice: string | null;
   };
   hostname: string;
   expired: boolean;
@@ -412,31 +394,13 @@ function ActionCard({
             <dd className="text-ink">{post.value}</dd>
           </div>
         )}
-        {post.suffix && (
-          <div className="flex justify-between gap-3">
-            <dt className="text-ink-3">域名后缀</dt>
-            <dd className="font-mono text-ink">{post.suffix}</dd>
-          </div>
-        )}
-        {post.renewalPrice && (
-          <div className="flex justify-between gap-3">
-            <dt className="text-ink-3">续费价格</dt>
-            <dd className="text-right text-ink">{post.renewalPrice}</dd>
-          </div>
-        )}
         {post.requirements.length > 0 && (
           <div className="flex justify-between gap-3">
             <dt className="text-ink-3">参与门槛</dt>
             <dd className="text-right text-ink">{post.requirements.join("、")}</dd>
           </div>
         )}
-        {post.trustLevel && (
-          <div className="flex justify-between gap-3">
-            <dt className="text-ink-3">可信度</dt>
-            <dd className="text-ink">{labelOf(TRUST_LEVELS, post.trustLevel)}</dd>
-          </div>
-        )}
-        {/* 注：优惠类型 / 地区 / 门槛均为自由文本 */}
+
         {post.verifiedAt && (
           <div className="flex justify-between gap-3">
             <dt className="text-ink-3">最后核验</dt>
@@ -448,14 +412,6 @@ function ActionCard({
                 hour: "2-digit",
                 minute: "2-digit",
               })}
-            </dd>
-          </div>
-        )}
-        {post.stockStatus !== "available" && (
-          <div className="flex justify-between gap-3">
-            <dt className="text-ink-3">库存状态</dt>
-            <dd className={post.stockStatus === "gone" ? "text-dead" : "text-warn"}>
-              {labelOf(STOCK_STATUS, post.stockStatus)}
             </dd>
           </div>
         )}

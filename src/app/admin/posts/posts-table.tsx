@@ -17,7 +17,6 @@ import {
   restorePost,
   setPostDisabled,
   setPostEnded,
-  setPostStock,
 } from "@/app/actions/admin";
 import { toast } from "@/components/toast";
 
@@ -37,7 +36,6 @@ export type PostRowView = {
   categoryName: string;
   vendor: string | null;
   value: string | null;
-  stockStatus: string;
   verifiedAtLabel: string;
 };
 
@@ -168,25 +166,6 @@ export function PostsTable({
           >
             确认有效
           </button>
-          {p.stockStatus === "gone" ? (
-            <button
-              type="button"
-              disabled={pending}
-              className={BTN}
-              onClick={() => run(() => setPostStock(p.id, "available"), "已恢复有货")}
-            >
-              恢复有货
-            </button>
-          ) : (
-            <button
-              type="button"
-              disabled={pending}
-              className={BTN}
-              onClick={() => run(() => setPostStock(p.id, "gone"), "已标记抢光")}
-            >
-              标抢光
-            </button>
-          )}
           <button
             type="button"
             disabled={pending}
@@ -356,8 +335,6 @@ export function PostsTable({
                         <span className="tag">{VALIDITY_LABEL[p.validity] ?? "限时"}</span>
                         {p.vendor && <span className="tag ml-1">{p.vendor}</span>}
                         {p.value && <span className="tag ml-1">{p.value}</span>}
-                        {p.stockStatus === "gone" && <span className="tag ml-1 border-warn/50 text-warn">抢光</span>}
-                        {p.stockStatus === "low" && <span className="tag ml-1 border-warn/50 text-warn">紧张</span>}
                       </td>
                       <td className="whitespace-nowrap px-3 py-3 text-[12px]">
                         <span className={`status ${st.cls}`}>{st.label}</span>
@@ -391,7 +368,6 @@ export function PostsTable({
                         <span className="tag">{VALIDITY_LABEL[p.validity] ?? "限时"}</span>
                         {p.vendor && <span className="tag">{p.vendor}</span>}
                         {p.value && <span className="tag">{p.value}</span>}
-                        {p.stockStatus === "gone" && <span className="tag border-warn/50 text-warn">抢光</span>}
                         <span className={`status text-[12px] ${st.cls}`}>{st.label}</span>
                       </div>
                       <p className="mt-1 text-[12px] tabular-nums text-ink-3">

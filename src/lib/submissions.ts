@@ -18,11 +18,8 @@ export type CreateSubmissionInput = {
   requirements?: string[];
   value?: string;
   code?: string;
-  riskNote?: string;
   tags?: string[];
   hasReferral?: boolean;
-  suffix?: string;
-  renewalPrice?: string;
 };
 
 export type ValidationResult =
@@ -58,7 +55,6 @@ export async function validateSubmission(input: unknown): Promise<ValidationResu
   const offerType = str(raw.offerType).slice(0, 30) || undefined;
   const value = str(raw.value).slice(0, 60) || undefined;
   const code = str(raw.code).slice(0, 120) || undefined;
-  const riskNote = str(raw.riskNote).slice(0, 300) || undefined;
   const requirements = Array.isArray(raw.requirements)
     ? raw.requirements
         .filter((x): x is string => typeof x === "string")
@@ -75,8 +71,6 @@ export async function validateSubmission(input: unknown): Promise<ValidationResu
         .slice(0, 10)
     : [];
   const hasReferral = raw.hasReferral === true;
-  const suffix = str(raw.suffix).slice(0, 30) || undefined;
-  const renewalPrice = str(raw.renewalPrice).slice(0, 80) || undefined;
 
   if (title.length < 1 || title.length > 80) {
     return { ok: false, error: "标题需为 1–80 个字" };
@@ -136,11 +130,8 @@ export async function validateSubmission(input: unknown): Promise<ValidationResu
       requirements,
       value,
       code,
-      riskNote,
       tags,
       hasReferral,
-      suffix,
-      renewalPrice,
       categoryId: cat[0].id,
     },
   };

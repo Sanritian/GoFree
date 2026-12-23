@@ -79,13 +79,8 @@ async function EditSubmissionContent({
               requirements: sub.requirements ? sub.requirements.split(",").filter(Boolean) : [],
               value: sub.value,
               code: sub.code,
-              riskNote: sub.riskNote,
               tags: sub.tags,
-              stockStatus: "available",
-              trustLevel: null,
               hasReferral: sub.hasReferral,
-              suffix: sub.suffix,
-              renewalPrice: sub.renewalPrice,
             }}
             source="community"
             extra={

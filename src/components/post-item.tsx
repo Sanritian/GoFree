@@ -77,8 +77,7 @@ export function PostItem({ post }: { post: PostView }) {
     return () => clearTimeout(timer);
   }, [post.isExpired, post.validity, post.expiresAt]);
 
-  const gone = post.stockStatus === "gone";
-  const dead = expired || gone;
+  const dead = expired;
 
   return (
     <article
@@ -91,9 +90,6 @@ export function PostItem({ post }: { post: PostView }) {
         <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
           <span className="tag">{post.categoryName}</span>
           {post.vendor && <span className="tag border-ink/40 text-ink">{post.vendor}</span>}
-          {post.suffix && (
-            <span className="tag border-ink/40 font-mono text-ink">{post.suffix}</span>
-          )}
           {post.value && (
             <span className="tag border-brand/40 bg-brand-soft text-brand-dark">
               {post.value}
@@ -102,9 +98,6 @@ export function PostItem({ post }: { post: PostView }) {
           <SourceTag source={post.source} />
           <VerifiedMark />
           {post.hasReferral && <span className="tag border-warn/50 text-warn">含邀请码</span>}
-          {post.stockStatus === "low" && !dead && (
-            <span className="tag border-warn/50 text-warn">库存紧张</span>
-          )}
         </div>
         <h3 className="mt-1">
           <Link
@@ -119,11 +112,7 @@ export function PostItem({ post }: { post: PostView }) {
           </Link>
         </h3>
         <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-ink-3">
-          {gone && !expired ? (
-            <span className="status text-dead">已抢光</span>
-          ) : (
-            <PostStatus post={post} precision="minute" />
-          )}
+          <PostStatus post={post} precision="minute" />
           {post.tags.length > 0 && (
             <span className="flex flex-wrap gap-1.5">
               {post.tags.slice(0, 4).map((t) => (

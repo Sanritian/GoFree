@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Category, PostValidity } from "@/lib/types";
 import { PostContent } from "@/components/post-content";
-import { STOCK_STATUS, TRUST_LEVELS } from "@/lib/ai";
 
 export type PostFormDefaults = {
   title: string;
@@ -21,13 +20,8 @@ export type PostFormDefaults = {
   requirements?: string[];
   value?: string | null;
   code?: string | null;
-  riskNote?: string | null;
   tags?: string | null;
-  stockStatus?: string;
-  trustLevel?: string | null;
   hasReferral?: boolean;
-  suffix?: string | null;
-  renewalPrice?: string | null;
 };
 
 function toLocalInput(date: Date | null): string {
@@ -285,20 +279,6 @@ export function PostForm({
                 <input id="code" name="code" maxLength={120} defaultValue={defaults.code ?? ""} className="field mt-1.5 font-mono text-[13px]" />
               </div>
             </div>
-            <div className="grid gap-5 sm:grid-cols-2">
-              <div>
-                <label htmlFor="suffix" className="block text-[13px] font-medium">
-                  域名后缀 <span className="font-normal text-ink-3">（域名类填写）</span>
-                </label>
-                <input id="suffix" name="suffix" maxLength={30} defaultValue={defaults.suffix ?? ""} placeholder="如 .me / .tech / 免费子域名" className="field mt-1.5 font-mono text-[13px]" />
-              </div>
-              <div>
-                <label htmlFor="renewalPrice" className="block text-[13px] font-medium">
-                  续费价格 <span className="font-normal text-ink-3">（域名类填写）</span>
-                </label>
-                <input id="renewalPrice" name="renewalPrice" maxLength={80} defaultValue={defaults.renewalPrice ?? ""} placeholder="如：首年免费，续费 ¥69/年" className="field mt-1.5" />
-              </div>
-            </div>
             <div>
               <label htmlFor="requirements" className="block text-[13px] font-medium">
                 参与门槛 <span className="font-normal text-ink-3">（逗号分隔）</span>
@@ -312,46 +292,11 @@ export function PostForm({
                 className="field mt-1.5"
               />
             </div>
-            <div className="grid gap-5 sm:grid-cols-2">
-              <div>
-                <label htmlFor="tags" className="block text-[13px] font-medium">
-                  标签 <span className="font-normal text-ink-3">（逗号分隔）</span>
-                </label>
-                <input id="tags" name="tags" maxLength={100} defaultValue={defaults.tags ?? ""} placeholder="免费额度,API,学生" className="field mt-1.5" />
-              </div>
-              <div>
-                <label htmlFor="riskNote" className="block text-[13px] font-medium">
-                  风险提示
-                </label>
-                <input id="riskNote" name="riskNote" maxLength={300} defaultValue={defaults.riskNote ?? ""} placeholder="需绑卡、自动续费、可能封号" className="field mt-1.5" />
-              </div>
-            </div>
-            <div className="grid gap-5 sm:grid-cols-2">
-              <div>
-                <label htmlFor="stockStatus" className="block text-[13px] font-medium">
-                  库存状态
-                </label>
-                <select id="stockStatus" name="stockStatus" defaultValue={defaults.stockStatus ?? "available"} className="field mt-1.5">
-                  {Object.entries(STOCK_STATUS).map(([k, v]) => (
-                    <option key={k} value={k}>
-                      {v}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label htmlFor="trustLevel" className="block text-[13px] font-medium">
-                  可信度
-                </label>
-                <select id="trustLevel" name="trustLevel" defaultValue={defaults.trustLevel ?? ""} className="field mt-1.5">
-                  <option value="">未标注</option>
-                  {Object.entries(TRUST_LEVELS).map(([k, v]) => (
-                    <option key={k} value={k}>
-                      {v}
-                    </option>
-                  ))}
-                </select>
-              </div>
+            <div>
+              <label htmlFor="tags" className="block text-[13px] font-medium">
+                标签 <span className="font-normal text-ink-3">（逗号分隔）</span>
+              </label>
+              <input id="tags" name="tags" maxLength={100} defaultValue={defaults.tags ?? ""} placeholder="免费额度,API,学生" className="field mt-1.5" />
             </div>
             <label className="flex items-center gap-2 text-[13px]">
               <input type="checkbox" name="hasReferral" defaultChecked={defaults.hasReferral} />
