@@ -41,19 +41,17 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
   const pageRaw = Number(firstParam(sp.page));
   const page = Number.isInteger(pageRaw) && pageRaw > 1 ? Math.min(pageRaw, 50) : 1;
 
-  const [categories, posts] = await Promise.all([
-    getCategories(),
-    getPublishedPosts({
-      categorySlug,
-      includeExpired: true,
-      q: q || undefined,
-      limit: page * PAGE_SIZE + 1,
-    }),
-  ]);
+  const categories = await getCategories();
   const validSlug =
     categorySlug && categories.some((c) => c.slug === categorySlug)
       ? categorySlug
       : undefined;
+  const posts = await getPublishedPosts({
+    categorySlug: validSlug,
+    includeExpired: true,
+    q: q || undefined,
+    limit: page * PAGE_SIZE + 1,
+  });
   const hasMore = posts.length > page * PAGE_SIZE;
   const pagePosts = hasMore ? posts.slice(0, page * PAGE_SIZE) : posts;
 
@@ -106,7 +104,9 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
         {hasActiveFilter && pagePosts.length === 0 && (
           <div className="mt-4 border border-dashed border-ink/25 px-4 py-5 text-center">
             <p className="text-[13px] text-ink-2">
-              没有找到与「{q}」相关的线报，可以试试这些分类：
+              {q
+                ? `没有找到与「${q}」相关的线报，可以试试这些分类：`
+                : "这个分类下暂时还没有线报，可以看看其他分类："}
             </p>
             <div className="mt-3 flex flex-wrap justify-center gap-2">
               {categories.map((c) => (

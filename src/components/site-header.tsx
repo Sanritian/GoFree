@@ -2,25 +2,22 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { getCategories } from "@/lib/categories";
-import { getPublishedPosts } from "@/lib/posts";
+import { getTodayPostCount } from "@/lib/posts";
 import { getSettings } from "@/lib/settings";
 import { CategoryTabs } from "./category-tabs";
 import { CheckIcon, PlusIcon } from "./icons";
 import { ThemeToggle } from "./theme-toggle";
-import { dayString, formatDateWithWeekday, issueNumber } from "./format";
+import { formatDateWithWeekday, issueNumber } from "./format";
 
 /** 信任条 + 吸顶报头 + 分类 Tab */
 export async function SiteHeader() {
   await connection(); // 每请求渲染，保证报头统计与分类实时
-  const [categories, posts, settings] = await Promise.all([
+  const [categories, todayCount, settings] = await Promise.all([
     getCategories(),
-    getPublishedPosts(),
+    getTodayPostCount(),
     getSettings(),
   ]);
   const now = new Date();
-  const todayCount = posts.filter(
-    (p) => dayString(p.publishedAt) === dayString(now),
-  ).length;
 
   return (
     <>

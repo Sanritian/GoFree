@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, isNull, like, lte, or } from "drizzle-orm";
+import { and, desc, eq, gt, gte, isNull, like, lte, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { categories, posts } from "@/db/schema";
 import type { PostSource, PostValidity, PostWithCategory } from "./types";
@@ -126,6 +126,26 @@ export async function getPublishedPosts(opts?: {
   const rows = opts?.limit ? await query.limit(opts.limit) : await query;
 
   return rows.map((r) => toPost(r, now));
+}
+
+/** 今日已收录数量（首页报头用，避免拉取全部线报） */
+export async function getTodayPostCount(): Promise<number> {
+  const now = new Date();
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai" }).format(now);
+  const start = new Date(`${day}T00:00:00+08:00`);
+  const rows = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(posts)
+    .where(
+      and(
+        eq(posts.isDisabled, false),
+        eq(posts.isDraft, false),
+        isNull(posts.deletedAt),
+        gte(posts.publishedAt, start),
+        lte(posts.publishedAt, now),
+      ),
+    );
+  return Number(rows[0]?.count ?? 0);
 }
 
 export async function getPostById(id: number): Promise<PostWithCategory | null> {

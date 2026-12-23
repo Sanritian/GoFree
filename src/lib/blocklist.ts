@@ -15,9 +15,6 @@ export function isBlockedHost(url: string, extraHosts: string[] = []): boolean {
   }
 }
 
-export function isBlockedUrl(url: string): boolean {
-  return isBlockedHost(url);
-}
 
 /** 检查标题/正文是否包含屏蔽关键词 */
 export function containsBlockedKeyword(text: string, keywords: string[]): string | null {
