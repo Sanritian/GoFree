@@ -119,6 +119,7 @@ export function PostForm({
     <>
       <form
         ref={formRef}
+        data-post-form
         action={action}
         className="space-y-5"
         onInput={() => setDirty(true)}

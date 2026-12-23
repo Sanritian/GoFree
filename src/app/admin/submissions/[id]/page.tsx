@@ -11,6 +11,7 @@ import { getCategories } from "@/lib/categories";
 import { approveWithEdits } from "@/app/actions/admin";
 import { AdminNav } from "../../admin-nav";
 import { PostForm } from "../../post-form";
+import { AiAssistPanel } from "../../ai-assist";
 
 export default function EditSubmissionPage({
   params,
@@ -57,7 +58,10 @@ async function EditSubmissionContent({
             这条提交已被处理（状态：{sub.status}），保存不会生效。
           </p>
         )}
-        <div className="mt-5 border border-line-strong bg-surface px-4 py-5 sm:px-6">
+        <div className="mt-5">
+          <AiAssistPanel submissionId={subId} />
+        </div>
+        <div className="border border-line-strong bg-surface px-4 py-5 sm:px-6">
           <PostForm
             categories={categories}
             action={action}

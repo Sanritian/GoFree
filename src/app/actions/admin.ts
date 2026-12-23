@@ -9,6 +9,7 @@ import { requireSession } from "@/lib/auth";
 import { SETTING_KEYS } from "@/lib/settings";
 import { logAudit } from "@/lib/audit";
 import { notifyNewSubmission } from "@/lib/notify";
+import { assistSubmission, type AssistResult } from "@/lib/ai-assist";
 import { joinTags, parseList } from "@/lib/ai";
 
 type Validity = "timed" | "longterm" | "oneshot";
@@ -435,6 +436,29 @@ export async function approveWithEdits(id: number, formData: FormData): Promise<
 
   revalidateAll();
   redirect("/admin");
+}
+
+/** AI 预审建议：只在后台手动触发，结果仅作参考、不会自动通过 */
+export async function suggestForSubmission(id: number): Promise<AssistResult> {
+  await requireSession();
+  const rows = await db
+    .select()
+    .from(submissions)
+    .where(eq(submissions.id, id))
+    .limit(1);
+  const sub = rows[0];
+  if (!sub) return { ok: false, error: "提交不存在" };
+  const cats = await db
+    .select({ id: categories.id, slug: categories.slug, name: categories.name })
+    .from(categories);
+  const current = cats.find((c) => c.id === sub.categoryId);
+  return assistSubmission({
+    title: sub.title,
+    content: sub.content,
+    url: sub.url,
+    categoryName: current?.name ?? "未分类",
+    categories: cats.map((c) => ({ slug: c.slug, name: c.name })),
+  });
 }
 
 /** 审核历史：把已通过/已驳回的提交恢复为待审（已通过会同时把生成的线报移入回收站） */

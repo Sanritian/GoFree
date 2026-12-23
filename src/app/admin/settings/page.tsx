@@ -205,6 +205,52 @@ async function AdminSettingsContent({ searchParams }: { searchParams: SearchPara
           </details>
 
           <details className={GROUP}>
+            <summary className={SUMMARY}>AI 辅助</summary>
+            <div className="mt-4 space-y-5">
+              <p className="text-[12px] text-ink-3">
+                可选：配置兼容 OpenAI Chat Completions 接口的模型，后台待审编辑页会出现「AI 预审建议」按钮（只给建议，不会自动通过）。环境变量 AI_API_BASE / AI_API_KEY / AI_MODEL 优先于此处的配置。
+              </p>
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="aiApiBase" className={LABEL}>接口地址（Base URL）</label>
+                  <input
+                    id="aiApiBase"
+                    name="aiApiBase"
+                    defaultValue={settings.aiApiBase}
+                    placeholder="https://api.deepseek.com/v1"
+                    className="field mt-1.5 font-mono text-[12px]"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="aiModel" className={LABEL}>模型名称</label>
+                  <input
+                    id="aiModel"
+                    name="aiModel"
+                    defaultValue={settings.aiModel}
+                    placeholder="deepseek-chat"
+                    className="field mt-1.5 font-mono text-[12px]"
+                  />
+                </div>
+              </div>
+              <div>
+                <label htmlFor="aiApiKey" className={LABEL}>API Key</label>
+                <input
+                  id="aiApiKey"
+                  name="aiApiKey"
+                  type="password"
+                  defaultValue={settings.aiApiKey}
+                  placeholder="sk-..."
+                  autoComplete="off"
+                  className="field mt-1.5 font-mono text-[12px]"
+                />
+                <p className="mt-1 text-[12px] text-ink-3">
+                  支持 DeepSeek（https://api.deepseek.com/v1）、通义 DashScope 兼容模式、Gemini OpenAI 兼容接口等任意 OpenAI 兼容服务。
+                </p>
+              </div>
+            </div>
+          </details>
+
+          <details className={GROUP}>
             <summary className={SUMMARY}>黑名单</summary>
             <div className="mt-4 grid gap-5 sm:grid-cols-2">
               <div>

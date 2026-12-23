@@ -18,6 +18,9 @@ export type SiteSettings = {
   submissionsEnabled: string;
   maintenanceMode: string;
   maintenanceMessage: string;
+  aiApiBase: string;
+  aiApiKey: string;
+  aiModel: string;
 };
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -37,6 +40,9 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   submissionsEnabled: "1",
   maintenanceMode: "0",
   maintenanceMessage: "本站正在维护，稍后恢复访问。",
+  aiApiBase: "https://api.deepseek.com/v1",
+  aiApiKey: "",
+  aiModel: "deepseek-chat",
 };
 
 /** 公开设置（会渲染到前台，不含通知密钥） */
