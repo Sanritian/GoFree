@@ -15,12 +15,24 @@ export function CategoryTabs({ categories }: { categories: Category[] }) {
     activeRef.current?.scrollIntoView({ inline: "center", block: "nearest" });
   }, [active]);
 
+  // 切换分类时保留当前的搜索 / 筛选条件
+  const linkTo = (slug?: string) => {
+    const params = new URLSearchParams();
+    if (slug) params.set("c", slug);
+    for (const key of ["q", "vendor", "type", "tag"]) {
+      const v = searchParams.get(key);
+      if (v) params.set(key, v);
+    }
+    const qs = params.toString();
+    return qs ? `/?${qs}` : "/";
+  };
+
   return (
     <nav className="no-scrollbar -mx-4 overflow-x-auto px-4" aria-label="按分类筛选">
       <ul className="flex gap-6 text-[14px] sm:gap-8">
         <li>
           <Link
-            href="/"
+            href={linkTo()}
             ref={active === "" ? activeRef : undefined}
             className={`tab inline-flex items-center ${active === "" ? "tab-active" : ""}`}
             aria-current={active === "" ? "page" : undefined}
@@ -31,7 +43,7 @@ export function CategoryTabs({ categories }: { categories: Category[] }) {
         {categories.map((cat) => (
           <li key={cat.id}>
             <Link
-              href={`/?c=${cat.slug}`}
+              href={linkTo(cat.slug)}
               ref={active === cat.slug ? activeRef : undefined}
               className={`tab inline-flex items-center ${active === cat.slug ? "tab-active" : ""}`}
               aria-current={active === cat.slug ? "page" : undefined}

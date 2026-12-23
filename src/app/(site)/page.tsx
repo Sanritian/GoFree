@@ -7,7 +7,7 @@ import { toPostView } from "@/components/post-view";
 import { FeaturedSection } from "@/components/featured";
 import { TimelineList } from "@/components/timeline-list";
 import { PlusIcon, ArrowIcon } from "@/components/icons";
-import { SearchBox } from "@/components/search-box";
+import { SearchFilter } from "@/components/search-filter";
 import { HomeSkeleton } from "@/components/skeleton";
 import { MaintenanceScreen } from "@/components/maintenance";
 import { getSettings } from "@/lib/settings";
@@ -83,67 +83,37 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
     const qs = params.toString();
     return qs ? `/?${qs}` : "/";
   };
-  const hasAiFilter = Boolean(vendor || offerType || tag);
+  const activeFilters: string[] = [];
+  if (q) activeFilters.push(`搜索「${q}」`);
+  if (vendor) activeFilters.push(`厂商/平台：${vendor}`);
+  if (offerType) activeFilters.push(`类型：${offerType}`);
+  if (tag) activeFilters.push(`标签：${tag}`);
+  const hasActiveFilter = Boolean(activeCategory || activeFilters.length > 0);
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-5 sm:py-8 lg:grid lg:grid-cols-12 lg:gap-10">
       <div className="min-w-0 lg:col-span-8">
-        {/* 搜索 */}
-        <SearchBox initialQ={q} categorySlug={validSlug} />
+        {/* 搜索 + 筛选（组合） */}
+        <SearchFilter
+          initial={{ q, vendor: vendor ?? "", type: offerType ?? "", tag: tag ?? "" }}
+          categorySlug={validSlug}
+        />
 
-        {/* AI 羊毛筛选 */}
-        <form action="/" method="get" className="mb-4 flex flex-wrap items-center gap-2 text-[13px]">
-          {validSlug && <input type="hidden" name="c" value={validSlug} />}
-          {q && <input type="hidden" name="q" value={q} />}
-          <input
-            type="text"
-            name="vendor"
-            defaultValue={vendor ?? ""}
-            placeholder="厂商 / 平台"
-            aria-label="按厂商筛选"
-            className="field h-9 w-32"
-          />
-          <input
-            type="text"
-            name="type"
-            defaultValue={offerType ?? ""}
-            placeholder="优惠类型"
-            aria-label="按优惠类型筛选"
-            className="field h-9 w-32"
-          />
-          <input
-            type="text"
-            name="tag"
-            defaultValue={tag ?? ""}
-            placeholder="标签，如：学生"
-            aria-label="按标签筛选"
-            className="field h-9 w-32"
-          />
-          <button type="submit" className="h-9 border border-ink/30 px-3 transition-colors hover:border-ink">
-            筛选
-          </button>
-          {hasAiFilter && (
-            <Link href={validSlug ? `/?c=${validSlug}` : "/"} className="text-ink-3 hover:text-ink">
-              清除筛选
-            </Link>
-          )}
-        </form>
-
-        {(activeCategory || q) && (
-          <p className="mb-3 text-[13px] text-ink-2">
+        {hasActiveFilter && (
+          <p className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ink-2">
             {activeCategory && (
-              <>
-                当前分类：<b className="font-semibold text-ink">{activeCategory.name}</b>
-              </>
+              <span>
+                分类：<b className="font-semibold text-ink">{activeCategory.name}</b>
+              </span>
             )}
-            {activeCategory && q && <span className="mx-2 text-ink-4">·</span>}
-            {q && (
-              <>
-                搜索：<b className="font-semibold text-ink">「{q}」</b>
-              </>
-            )}
-            <Link href="/" className="ml-3 text-brand hover:text-brand-dark">
-              清除筛选
+            {activeFilters.map((f) => (
+              <span key={f}>
+                <span className="mr-2 text-ink-4">·</span>
+                <b className="font-semibold text-ink">{f}</b>
+              </span>
+            ))}
+            <Link href="/" className="ml-1 text-brand hover:text-brand-dark">
+              清除全部
             </Link>
           </p>
         )}
@@ -151,9 +121,11 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
         <FeaturedSection posts={featured} />
         <TimelineList posts={timeline} />
 
-        {q && pagePosts.length === 0 && (
+        {hasActiveFilter && pagePosts.length === 0 && (
           <div className="mt-4 border border-dashed border-ink/25 px-4 py-5 text-center">
-            <p className="text-[13px] text-ink-2">没有找到与「{q}」相关的线报，可以试试这些分类：</p>
+            <p className="text-[13px] text-ink-2">
+              当前条件下没有找到线报，可以换个条件或试试这些分类：
+            </p>
             <div className="mt-3 flex flex-wrap justify-center gap-2">
               {categories.map((c) => (
                 <Link
