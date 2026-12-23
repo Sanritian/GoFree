@@ -28,12 +28,15 @@ export function PostStatus({
   post,
   precision,
   showEndLabel = false,
+  expiredOverride,
 }: {
   post: PostView;
   precision: "minute" | "second";
   showEndLabel?: boolean;
+  /** 客户端倒计时归零后的失效状态（与整条变灰保持一致） */
+  expiredOverride?: boolean;
 }) {
-  if (post.isExpired) {
+  if (expiredOverride ?? post.isExpired) {
     return (
       <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
         <span className="status text-dead">已失效</span>
@@ -69,15 +72,34 @@ export function PostStatus({
 export function PostItem({ post }: { post: PostView }) {
   const [expired, setExpired] = useState(post.isExpired);
 
-  // 限时线报倒计时归零时，整条自动弱化
+  // 限时线报倒计时归零时，整条自动弱化。
+  // 注意：浏览器 setTimeout 上限约 24.8 天（2^31-1 毫秒），超过会溢出并立即执行，
+  // 所以按上限分段等待，每次回调时重新算剩余时间。
   useEffect(() => {
     if (post.isExpired || post.validity !== "timed" || !post.expiresAt) return;
-    const ms = post.expiresAt.getTime() - Date.now();
-    const timer = setTimeout(() => setExpired(true), Math.max(0, ms) + 50);
+    const target = post.expiresAt.getTime();
+    const MAX_DELAY = 2_147_483_647;
+    let timer: ReturnType<typeof setTimeout>;
+
+    const schedule = () => {
+      const ms = target - Date.now();
+      if (ms <= 0) {
+        timer = setTimeout(() => setExpired(true), 0);
+        return;
+      }
+      timer = setTimeout(
+        () => {
+          if (target - Date.now() <= 0) setExpired(true);
+          else schedule();
+        },
+        Math.min(ms + 50, MAX_DELAY),
+      );
+    };
+    schedule();
     return () => clearTimeout(timer);
   }, [post.isExpired, post.validity, post.expiresAt]);
 
-  const dead = expired;
+  const dead = expired || post.isExpired;
 
   return (
     <article
@@ -112,7 +134,7 @@ export function PostItem({ post }: { post: PostView }) {
           </Link>
         </h3>
         <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-ink-3">
-          <PostStatus post={post} precision="minute" />
+          <PostStatus post={post} precision="minute" expiredOverride={dead} />
           {post.tags.length > 0 && (
             <span className="flex flex-wrap gap-1.5">
               {post.tags.slice(0, 4).map((t) => (
