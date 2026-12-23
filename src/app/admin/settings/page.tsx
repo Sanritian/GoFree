@@ -6,6 +6,7 @@ import { getSettings } from "@/lib/settings";
 import { sendTestNotification, updateSettings } from "@/app/actions/admin";
 import { AdminNav } from "../admin-nav";
 import { ActionForm } from "@/components/action-form";
+import { AiModelPicker } from "../ai-model-picker";
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
@@ -42,7 +43,7 @@ async function AdminSettingsContent({ searchParams }: { searchParams: SearchPara
           </p>
         )}
 
-        <form action={updateSettings} className="mt-5 space-y-3">
+        <form data-settings-form action={updateSettings} className="mt-5 space-y-3">
           <details open={open} className={GROUP}>
             <summary className={SUMMARY}>基本</summary>
             <div className="mt-4 space-y-5">
@@ -221,16 +222,7 @@ async function AdminSettingsContent({ searchParams }: { searchParams: SearchPara
                     className="field mt-1.5 font-mono text-[12px]"
                   />
                 </div>
-                <div>
-                  <label htmlFor="aiModel" className={LABEL}>模型名称</label>
-                  <input
-                    id="aiModel"
-                    name="aiModel"
-                    defaultValue={settings.aiModel}
-                    placeholder="deepseek-chat"
-                    className="field mt-1.5 font-mono text-[12px]"
-                  />
-                </div>
+                <AiModelPicker defaultModel={settings.aiModel} />
               </div>
               <div>
                 <label htmlFor="aiApiKey" className={LABEL}>API Key</label>

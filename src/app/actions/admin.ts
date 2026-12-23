@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { categories, feedbacks, posts, settings, submissions } from "@/db/schema";
 import { requireSession } from "@/lib/auth";
-import { SETTING_KEYS } from "@/lib/settings";
+import { SETTING_KEYS, getSettings } from "@/lib/settings";
 import { logAudit } from "@/lib/audit";
 import { notifyNewSubmission } from "@/lib/notify";
 import { assistSubmission, type AssistResult } from "@/lib/ai-assist";
@@ -589,6 +589,61 @@ export async function deleteCategory(id: number): Promise<void> {
   await db.delete(categories).where(eq(categories.id, id));
   await logAudit(session.username, "delete_category", "category", id);
   revalidateAll();
+}
+
+/* ------------------------------ AI 辅助 ------------------------------ */
+
+export type AiModelsResult =
+  | { ok: true; models: string[] }
+  | { ok: false; error: string };
+
+/** 拉取 AI 接口可用模型列表（GET {base}/models），用于设置页一键填入模型名 */
+export async function fetchAiModels(overrides?: {
+  base?: string;
+  key?: string;
+}): Promise<AiModelsResult> {
+  await requireSession();
+  const s = await getSettings();
+  const base = (
+    overrides?.base?.trim() ||
+    process.env.AI_API_BASE ||
+    s.aiApiBase ||
+    ""
+  ).replace(/\/+$/, "");
+  const key =
+    overrides?.key?.trim() || process.env.AI_API_KEY || s.aiApiKey || "";
+  if (!base || !key) {
+    return { ok: false, error: "请先填写接口地址和 API Key（或先保存设置）" };
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+  try {
+    const res = await fetch(`${base}/models`, {
+      headers: { authorization: `Bearer ${key}` },
+      signal: controller.signal,
+    });
+    if (!res.ok) {
+      return { ok: false, error: `接口返回 ${res.status}，请检查地址和 Key` };
+    }
+    const data = (await res.json()) as { data?: { id?: unknown }[] };
+    const models = (data.data ?? [])
+      .map((m) => m.id)
+      .filter((id): id is string => typeof id === "string" && id.trim() !== "")
+      .map((id) => id.trim())
+      .sort();
+    if (models.length === 0) {
+      return { ok: false, error: "接口没有返回可用模型" };
+    }
+    return { ok: true, models: models.slice(0, 300) };
+  } catch (err) {
+    if (err instanceof Error && err.name === "AbortError") {
+      return { ok: false, error: "拉取超时，请检查接口地址或网络" };
+    }
+    return { ok: false, error: "拉取失败，请检查接口地址或网络" };
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /* ------------------------------ CSV 导入 ------------------------------ */
