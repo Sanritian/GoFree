@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { AdminSkeleton } from "@/components/skeleton";
 import { connection } from "next/server";
 import { asc, sql } from "drizzle-orm";
 import { db } from "@/db";
@@ -10,10 +11,11 @@ import {
   updateCategory,
 } from "@/app/actions/admin";
 import { AdminNav } from "../admin-nav";
+import { ActionForm } from "@/components/action-form";
 
 export default function AdminCategoriesPage() {
   return (
-    <Suspense fallback={<p className="p-6 text-[13px] text-ink-3">加载中…</p>}>
+    <Suspense fallback={<AdminSkeleton />}>
       <AdminCategoriesContent />
     </Suspense>
   );
@@ -60,7 +62,11 @@ async function AdminCategoriesContent() {
 
         <section className="mt-5 border border-line-strong bg-surface px-4 py-4 sm:px-5">
           <h2 className="text-[14px] font-semibold">新增分类</h2>
-          <form action={createCategory} className="mt-3 flex flex-wrap items-end gap-3">
+          <ActionForm
+            action={createCategory}
+            message="已添加分类（如名称或 slug 重复则不会保存）"
+            className="mt-3 flex flex-wrap items-end gap-3"
+          >
             <div>
               <label htmlFor="new-name" className="block text-[12px] text-ink-2">
                 名称
@@ -103,7 +109,7 @@ async function AdminCategoriesContent() {
             <button type="submit" className="btn-primary h-10 px-5 text-[13px]">
               添加分类
             </button>
-          </form>
+          </ActionForm>
           <p className="mt-2 text-[12px] text-ink-3">
             名称或 slug 与已有分类重复时不会保存。
           </p>
@@ -130,7 +136,11 @@ async function AdminCategoriesContent() {
                 return (
                   <tr key={c.id} className="border-b border-line align-middle last:border-b-0">
                     <td className="px-3 py-2.5">
-                      <form action={save} className="flex flex-wrap items-center gap-2">
+                      <ActionForm
+                        action={save}
+                        message="已保存（如名称或 slug 重复则不会保存）"
+                        className="flex flex-wrap items-center gap-2"
+                      >
                         <input
                           name="name"
                           required
@@ -161,7 +171,7 @@ async function AdminCategoriesContent() {
                         >
                           保存
                         </button>
-                      </form>
+                      </ActionForm>
                     </td>
                     <td className="px-3 py-2.5 font-mono text-[12px] text-ink-3">
                       /?c={c.slug}
@@ -171,7 +181,11 @@ async function AdminCategoriesContent() {
                       线报 {postCount} · 提交 {subCount}
                     </td>
                     <td className="px-3 py-2.5">
-                      <form action={remove}>
+                      <ActionForm
+                        action={remove}
+                        confirm={`确定删除分类「${c.name}」？`}
+                        message="已删除"
+                      >
                         <button
                           type="submit"
                           disabled={inUse}
@@ -180,7 +194,7 @@ async function AdminCategoriesContent() {
                         >
                           删除
                         </button>
-                      </form>
+                      </ActionForm>
                     </td>
                   </tr>
                 );

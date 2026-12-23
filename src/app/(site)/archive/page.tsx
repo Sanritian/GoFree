@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { NarrowSkeleton } from "@/components/skeleton";
 import Link from "next/link";
 import { connection } from "next/server";
 import { getPublishedPosts } from "@/lib/posts";
@@ -12,9 +13,7 @@ export default function ArchivePage() {
   return (
     <Suspense
       fallback={
-        <main className="mx-auto max-w-3xl px-4 py-8">
-          <p className="text-[13px] text-ink-3">加载中…</p>
-        </main>
+        <NarrowSkeleton />
       }
     >
       <ArchiveContent />

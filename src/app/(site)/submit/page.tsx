@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { NarrowSkeleton } from "@/components/skeleton";
 import { connection } from "next/server";
 import { getCategories } from "@/lib/categories";
 import { SubmitForm } from "@/components/submit-form";
@@ -9,9 +10,7 @@ export default function SubmitPage() {
   return (
     <Suspense
       fallback={
-        <main className="mx-auto max-w-2xl px-4 py-8">
-          <p className="text-[13px] text-ink-3">加载中…</p>
-        </main>
+        <NarrowSkeleton />
       }
     >
       <SubmitContent />

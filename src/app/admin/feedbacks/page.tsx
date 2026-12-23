@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { AdminSkeleton } from "@/components/skeleton";
 import Link from "next/link";
 import { connection } from "next/server";
 import { desc, eq } from "drizzle-orm";
@@ -7,10 +8,11 @@ import { feedbacks, posts } from "@/db/schema";
 import { requireSession } from "@/lib/auth";
 import { deleteFeedback, setFeedbackHandled } from "@/app/actions/admin";
 import { AdminNav } from "../admin-nav";
+import { ActionForm } from "@/components/action-form";
 
 export default function AdminFeedbacksPage() {
   return (
-    <Suspense fallback={<p className="p-6 text-[13px] text-ink-3">加载中…</p>}>
+    <Suspense fallback={<AdminSkeleton />}>
       <AdminFeedbacksContent />
     </Suspense>
   );
@@ -97,22 +99,25 @@ async function AdminFeedbacksContent() {
                       {f.contact ? `联系方式：${f.contact}` : "未留联系方式"} · IP {f.ip}
                     </span>
                     <div className="flex items-center gap-2">
-                      <form action={toggle}>
+                      <ActionForm
+                        action={toggle}
+                        message={f.status === "pending" ? "已标记为已处理" : "已恢复为待处理"}
+                      >
                         <button
                           type="submit"
                           className="h-8 border border-ink/30 px-3 text-[12px] text-ink transition-colors hover:border-ink"
                         >
                           {f.status === "pending" ? "标记已处理" : "恢复待处理"}
                         </button>
-                      </form>
-                      <form action={remove}>
+                      </ActionForm>
+                      <ActionForm action={remove} confirm="确定删除这条反馈？" message="已删除">
                         <button
                           type="submit"
                           className="h-8 border border-brand/40 px-3 text-[12px] text-brand-dark transition-colors hover:border-brand"
                         >
                           删除
                         </button>
-                      </form>
+                      </ActionForm>
                     </div>
                   </div>
                 </article>

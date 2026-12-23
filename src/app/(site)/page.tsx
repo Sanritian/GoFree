@@ -7,18 +7,14 @@ import { toPostView } from "@/components/post-view";
 import { FeaturedSection } from "@/components/featured";
 import { TimelineList } from "@/components/timeline-list";
 import { PlusIcon, ArrowIcon } from "@/components/icons";
+import { SearchBox } from "@/components/search-box";
+import { HomeSkeleton } from "@/components/skeleton";
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
 export default function HomePage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <Suspense
-      fallback={
-        <main className="mx-auto max-w-6xl px-4 py-8">
-          <p className="text-[13px] text-ink-3">正在加载今日线报…</p>
-        </main>
-      }
-    >
+    <Suspense fallback={<HomeSkeleton />}>
       <HomeContent searchParams={searchParams} />
     </Suspense>
   );
@@ -77,20 +73,7 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
     <main className="mx-auto max-w-6xl px-4 py-5 sm:py-8 lg:grid lg:grid-cols-12 lg:gap-10">
       <div className="min-w-0 lg:col-span-8">
         {/* 搜索 */}
-        <form action="/" method="get" className="mb-4 flex gap-2" role="search">
-          {validSlug && <input type="hidden" name="c" value={validSlug} />}
-          <input
-            type="search"
-            name="q"
-            defaultValue={q}
-            placeholder="搜索线报，如：话费、iPhone、打车券"
-            aria-label="搜索线报"
-            className="field h-10 flex-1"
-          />
-          <button type="submit" className="btn-secondary h-10 px-4 text-[13px]">
-            搜索
-          </button>
-        </form>
+        <SearchBox initialQ={q} categorySlug={validSlug} />
 
         {(activeCategory || q) && (
           <p className="mb-3 text-[13px] text-ink-2">
@@ -113,6 +96,23 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
 
         <FeaturedSection posts={featured} />
         <TimelineList posts={timeline} />
+
+        {q && pagePosts.length === 0 && (
+          <div className="mt-4 border border-dashed border-ink/25 px-4 py-5 text-center">
+            <p className="text-[13px] text-ink-2">没有找到与「{q}」相关的线报，可以试试这些分类：</p>
+            <div className="mt-3 flex flex-wrap justify-center gap-2">
+              {categories.map((c) => (
+                <Link
+                  key={c.id}
+                  href={`/?c=${c.slug}`}
+                  className="tag h-7 px-2.5 hover:border-ink hover:text-ink"
+                >
+                  {c.name}
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
 
         {hasMore && (
           <div className="mt-6 text-center">

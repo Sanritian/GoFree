@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { AdminSkeleton } from "@/components/skeleton";
 import { connection } from "next/server";
 import { requireSession } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
@@ -9,7 +10,7 @@ type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
 export default function AdminSettingsPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <Suspense fallback={<p className="p-6 text-[13px] text-ink-3">加载中…</p>}>
+    <Suspense fallback={<AdminSkeleton />}>
       <AdminSettingsContent searchParams={searchParams} />
     </Suspense>
   );

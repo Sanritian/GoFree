@@ -2,6 +2,7 @@ import Link from "next/link";
 import { logout } from "@/app/actions/auth";
 import { PlusIcon } from "@/components/icons";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { ShortcutHelp } from "./shortcut-help";
 
 export type AdminTab =
   | "pending"
@@ -45,6 +46,7 @@ export function AdminNav({ active }: { active: AdminTab }) {
             </div>
           </div>
           <div className="flex items-center gap-3">
+            <ShortcutHelp />
             <ThemeToggle className="h-9 w-9" />
             <Link href="/admin/posts/new" className="btn-primary h-9 px-3 text-[13px]">
               <PlusIcon className="h-4 w-4" />

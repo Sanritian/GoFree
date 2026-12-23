@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { NarrowSkeleton } from "@/components/skeleton";
 import { connection } from "next/server";
 import { getPublishedPosts } from "@/lib/posts";
 import { FeedbackForm } from "@/components/feedback-form";
@@ -11,9 +12,7 @@ export default function FeedbackPage({ searchParams }: { searchParams: SearchPar
   return (
     <Suspense
       fallback={
-        <main className="mx-auto max-w-2xl px-4 py-8">
-          <p className="text-[13px] text-ink-3">加载中…</p>
-        </main>
+        <NarrowSkeleton />
       }
     >
       <FeedbackContent searchParams={searchParams} />

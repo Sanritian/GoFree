@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { AdminSkeleton } from "@/components/skeleton";
 import Link from "next/link";
 import { connection } from "next/server";
 import { requireSession } from "@/lib/auth";
@@ -9,7 +10,7 @@ import { PostForm } from "../../post-form";
 
 export default function NewPostPage() {
   return (
-    <Suspense fallback={<p className="p-6 text-[13px] text-ink-3">加载中…</p>}>
+    <Suspense fallback={<AdminSkeleton />}>
       <NewPostContent />
     </Suspense>
   );

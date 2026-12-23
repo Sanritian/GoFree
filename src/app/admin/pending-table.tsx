@@ -8,6 +8,7 @@ import {
   rejectSubmission,
   rejectSubmissions,
 } from "@/app/actions/admin";
+import { toast } from "@/components/toast";
 
 export type PendingItem = {
   id: number;
@@ -58,10 +59,16 @@ export function PendingTable({ items }: { items: PendingItem[] }) {
         setSelected((i) => Math.max(0, i - 1));
       } else if ((e.key === "a" || e.key === "A") && selectedId) {
         e.preventDefault();
-        startTransition(() => approveSubmission(selectedId));
+        startTransition(async () => {
+          await approveSubmission(selectedId);
+          toast("已通过");
+        });
       } else if ((e.key === "r" || e.key === "R") && selectedId) {
         e.preventDefault();
-        startTransition(() => rejectSubmission(selectedId, reason));
+        startTransition(async () => {
+          await rejectSubmission(selectedId, reason);
+          toast(`已驳回（${reason}）`);
+        });
       }
     };
     window.addEventListener("keydown", onKey);
@@ -95,8 +102,10 @@ export function PendingTable({ items }: { items: PendingItem[] }) {
             disabled={checked.size === 0 || pending}
             onClick={() =>
               startTransition(async () => {
+                const n = checked.size;
                 await approveSubmissions([...checked]);
                 setChecked(new Set());
+                toast(`已通过 ${n} 条`);
               })
             }
             className="btn-primary h-8 px-3 text-[12px] disabled:cursor-not-allowed disabled:opacity-50"
@@ -120,8 +129,10 @@ export function PendingTable({ items }: { items: PendingItem[] }) {
             disabled={checked.size === 0 || pending}
             onClick={() =>
               startTransition(async () => {
+                const n = checked.size;
                 await rejectSubmissions([...checked], reason);
                 setChecked(new Set());
+                toast(`已驳回 ${n} 条（${reason}）`);
               })
             }
             className="h-8 border border-ink/30 px-3 text-[12px] transition-colors hover:border-ink disabled:cursor-not-allowed disabled:opacity-50"
@@ -197,7 +208,12 @@ export function PendingTable({ items }: { items: PendingItem[] }) {
                       <button
                         type="button"
                         disabled={pending}
-                        onClick={() => startTransition(() => approveSubmission(s.id))}
+                        onClick={() =>
+                          startTransition(async () => {
+                            await approveSubmission(s.id);
+                            toast("已通过");
+                          })
+                        }
                         className="btn-primary h-8 px-3 text-[12px] disabled:opacity-50"
                       >
                         通过
@@ -211,7 +227,12 @@ export function PendingTable({ items }: { items: PendingItem[] }) {
                       <button
                         type="button"
                         disabled={pending}
-                        onClick={() => startTransition(() => rejectSubmission(s.id, reason))}
+                        onClick={() =>
+                          startTransition(async () => {
+                            await rejectSubmission(s.id, reason);
+                            toast(`已驳回（${reason}）`);
+                          })
+                        }
                         className="h-8 border border-ink/30 px-3 text-[12px] transition-colors hover:border-ink disabled:opacity-50"
                       >
                         驳回

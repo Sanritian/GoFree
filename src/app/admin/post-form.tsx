@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Category, PostValidity } from "@/lib/types";
 
 export type PostFormDefaults = {
@@ -42,8 +44,31 @@ export function PostForm({
   cancelHref: string;
   extra?: ReactNode;
 }) {
+  const [dirty, setDirty] = useState(false);
+  const submitting = useRef(false);
+
+  // 有未保存修改时，关闭/刷新页面给出浏览器提醒
+  useEffect(() => {
+    if (!dirty) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (submitting.current) return;
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [dirty]);
+
   return (
-    <form action={action} className="space-y-5">
+    <form
+      action={action}
+      className="space-y-5"
+      onInput={() => setDirty(true)}
+      onChange={() => setDirty(true)}
+      onSubmit={() => {
+        submitting.current = true;
+      }}
+    >
       {extra}
       <div>
         <label htmlFor="title" className="block text-[14px] font-medium">
@@ -157,9 +182,16 @@ export function PostForm({
         <button type="submit" className="btn-primary h-10 px-6 text-[14px]">
           {submitLabel}
         </button>
-        <a href={cancelHref} className="text-[13px] text-ink-3 hover:text-ink">
+        <a
+          href={cancelHref}
+          onClick={(e) => {
+            if (dirty && !window.confirm("有未保存的修改，确定离开？")) e.preventDefault();
+          }}
+          className="text-[13px] text-ink-3 hover:text-ink"
+        >
           取消
         </a>
+        {dirty && <span className="text-[12px] text-warn">有未保存的修改</span>}
       </div>
     </form>
   );

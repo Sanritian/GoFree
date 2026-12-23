@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CheckIcon, ChevronIcon } from "./icons";
 import { Countdown } from "./countdown";
@@ -64,7 +67,16 @@ export function PostStatus({
 
 /** 时间线列表项：左时间列 + 标签行 + 标题 + 状态行 + 右箭头（移动端隐藏） */
 export function PostItem({ post }: { post: PostView }) {
-  const expired = post.isExpired;
+  const [expired, setExpired] = useState(post.isExpired);
+
+  // 限时线报倒计时归零时，整条自动弱化
+  useEffect(() => {
+    if (post.isExpired || post.validity !== "timed" || !post.expiresAt) return;
+    const ms = post.expiresAt.getTime() - Date.now();
+    const timer = setTimeout(() => setExpired(true), Math.max(0, ms) + 50);
+    return () => clearTimeout(timer);
+  }, [post.isExpired, post.validity, post.expiresAt]);
+
   return (
     <article
       className={`group flex gap-3 border-b border-line py-3 ${expired ? "opacity-60" : ""}`}

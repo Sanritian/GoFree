@@ -9,6 +9,7 @@ import { PostContent } from "@/components/post-content";
 import { CopyLinkButton } from "@/components/copy-link";
 import { ExternalIcon } from "@/components/icons";
 import { formatTime } from "@/components/format";
+import { DetailSkeleton } from "@/components/skeleton";
 
 type Params = Promise<{ id: string }>;
 
@@ -41,13 +42,7 @@ const VALIDITY_LABEL = {
 
 export default function PostPage({ params }: { params: Params }) {
   return (
-    <Suspense
-      fallback={
-        <main className="mx-auto max-w-6xl px-4 py-8">
-          <p className="text-[13px] text-ink-3">加载中…</p>
-        </main>
-      }
-    >
+    <Suspense fallback={<DetailSkeleton />}>
       <PostContentWrapper params={params} />
     </Suspense>
   );
@@ -73,12 +68,18 @@ async function PostContentWrapper({ params }: { params: Params }) {
     hostname = post.url;
   }
 
-  const related = (
-    await getPublishedPosts({ categorySlug: post.categorySlug })
-  )
+  const [relatedRaw, allRaw] = await Promise.all([
+    getPublishedPosts({ categorySlug: post.categorySlug }),
+    getPublishedPosts({ includeExpired: true }),
+  ]);
+  const related = relatedRaw
     .filter((p) => p.id !== post.id && !p.isExpired)
     .slice(0, 5)
     .map((p) => toPostView(p, now));
+
+  const idx = allRaw.findIndex((p) => p.id === post.id);
+  const newer = idx > 0 ? allRaw[idx - 1] : null;
+  const older = idx >= 0 && idx < allRaw.length - 1 ? allRaw[idx + 1] : null;
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-5 sm:py-8 lg:grid lg:grid-cols-12 lg:gap-10">
@@ -111,8 +112,14 @@ async function PostContentWrapper({ params }: { params: Params }) {
 
         {/* 已失效提示 */}
         {expired && (
-          <div className="mt-4 border border-line bg-dead-soft px-4 py-2.5 text-[13px] text-ink-2">
-            这条线报已结束，以下内容仅作存档，链接可能已失效。
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border border-line bg-dead-soft px-4 py-2.5 text-[13px] text-ink-2">
+            <span>这条线报已结束，以下内容仅作存档，链接可能已失效。</span>
+            <Link
+              href={`/feedback?post=${post.id}`}
+              className="font-medium text-brand hover:text-brand-dark"
+            >
+              反馈纠错 →
+            </Link>
           </div>
         )}
 
@@ -158,6 +165,35 @@ async function PostContentWrapper({ params }: { params: Params }) {
             publishedLabel={formatTime(post.publishedAt)}
           />
         </div>
+
+        {/* 上一篇 / 下一篇 */}
+        {(newer || older) && (
+          <nav
+            className="mt-8 grid gap-3 border-t border-line pt-4 sm:grid-cols-2"
+            aria-label="上一篇与下一篇"
+          >
+            {newer ? (
+              <Link
+                href={`/posts/${newer.id}`}
+                className="group border border-line px-3 py-2.5 transition-colors hover:border-ink/40"
+              >
+                <span className="text-[11px] text-ink-3">← 上一篇</span>
+                <span className="item-title mt-1 line-clamp-2">{newer.title}</span>
+              </Link>
+            ) : (
+              <span />
+            )}
+            {older && (
+              <Link
+                href={`/posts/${older.id}`}
+                className="group border border-line px-3 py-2.5 text-right transition-colors hover:border-ink/40"
+              >
+                <span className="text-[11px] text-ink-3">下一篇 →</span>
+                <span className="item-title mt-1 line-clamp-2">{older.title}</span>
+              </Link>
+            )}
+          </nav>
+        )}
 
         {/* 相关线报 */}
         {related.length > 0 && (

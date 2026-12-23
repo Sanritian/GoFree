@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { AdminSkeleton } from "@/components/skeleton";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -17,7 +18,7 @@ export default function EditPostPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense fallback={<p className="p-6 text-[13px] text-ink-3">加载中…</p>}>
+    <Suspense fallback={<AdminSkeleton />}>
       <EditPostContent params={params} />
     </Suspense>
   );

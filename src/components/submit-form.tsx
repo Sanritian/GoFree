@@ -4,10 +4,13 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { createSubmission } from "@/app/actions/submissions";
 import type { Category } from "@/lib/types";
+import { toast } from "./toast";
 
-type SubmitState = { ok: boolean; error?: string } | null;
+type SubmitState = { ok: boolean; error?: string; id?: number } | null;
 
 const initialState: SubmitState = null;
+const DRAFT_KEY = "gofree_submit_draft";
+const DRAFT_FIELDS = ["url", "title", "categorySlug", "validity", "content", "nickname", "contact"] as const;
 
 function SubmitFormInner({
   categories,
@@ -17,9 +20,42 @@ function SubmitFormInner({
   onReset: () => void;
 }) {
   const startedAt = useRef<number>(0);
+  const formRef = useRef<HTMLFormElement>(null);
+
   useEffect(() => {
     startedAt.current = Date.now();
+    // 恢复草稿
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (raw && formRef.current) {
+        const draft = JSON.parse(raw) as Record<string, string>;
+        for (const name of DRAFT_FIELDS) {
+          const el = formRef.current.elements.namedItem(name);
+          if (el && typeof draft[name] === "string" && draft[name]) {
+            (el as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement).value = draft[name];
+          }
+        }
+      }
+    } catch {
+      // ignore
+    }
   }, []);
+
+  const saveDraft = () => {
+    if (!formRef.current) return;
+    try {
+      const draft: Record<string, string> = {};
+      for (const name of DRAFT_FIELDS) {
+        const el = formRef.current.elements.namedItem(name);
+        if (el) {
+          draft[name] = (el as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement).value;
+        }
+      }
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    } catch {
+      // ignore
+    }
+  };
 
   const [state, formAction, pending] = useActionState(
     async (_prev: SubmitState, formData: FormData): Promise<SubmitState> => {
@@ -34,7 +70,15 @@ function SubmitFormInner({
       };
       const honeypot = String(formData.get("website") ?? "");
       const res = await createSubmission(input, honeypot, startedAt.current);
-      return res.ok ? { ok: true } : { ok: false, error: res.error ?? "提交失败，请稍后再试" };
+      if (res.ok) {
+        try {
+          localStorage.removeItem(DRAFT_KEY);
+        } catch {
+          // ignore
+        }
+        return { ok: true, id: res.id };
+      }
+      return { ok: false, error: res.error ?? "提交失败，请稍后再试" };
     },
     initialState,
   );
@@ -43,6 +87,26 @@ function SubmitFormInner({
     return (
       <div className="border border-ok/25 bg-ok-soft px-5 py-8 text-center">
         <p className="font-serif text-[20px] font-bold text-ok">已提交</p>
+        {state.id && (
+          <p className="mt-2 text-[14px] text-ink">
+            提交编号{" "}
+            <span className="font-mono font-semibold">#{state.id}</span>
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(`#${state.id}`);
+                  toast("已复制编号");
+                } catch {
+                  toast("复制失败，请手动复制");
+                }
+              }}
+              className="ml-2 text-[12px] text-brand underline-offset-2 hover:underline"
+            >
+              复制编号
+            </button>
+          </p>
+        )}
         <p className="mt-2 text-[14px] leading-[1.7] text-ink-2">
           感谢你的线报！我们会在 30 分钟内完成人工审核，通过后立即上线。
         </p>
@@ -58,7 +122,13 @@ function SubmitFormInner({
   }
 
   return (
-    <form action={formAction} className="space-y-5" noValidate={false}>
+    <form
+      ref={formRef}
+      action={formAction}
+      onInput={saveDraft}
+      onChange={saveDraft}
+      className="space-y-5"
+    >
       {/* 蜜罐字段：正常用户看不到，机器人填写后会被静默丢弃 */}
       <div className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
         <label htmlFor="website">网站（请勿填写）</label>
@@ -101,13 +171,7 @@ function SubmitFormInner({
         <label htmlFor="categorySlug" className="block text-[14px] font-medium">
           分类 <span className="text-brand">*</span>
         </label>
-        <select
-          id="categorySlug"
-          name="categorySlug"
-          required
-          defaultValue=""
-          className="field mt-1.5"
-        >
+        <select id="categorySlug" name="categorySlug" required defaultValue="" className="field mt-1.5">
           <option value="" disabled>
             请选择
           </option>
@@ -123,12 +187,7 @@ function SubmitFormInner({
         <label htmlFor="validity" className="block text-[14px] font-medium">
           活动类型
         </label>
-        <select
-          id="validity"
-          name="validity"
-          defaultValue="timed"
-          className="field mt-1.5"
-        >
+        <select id="validity" name="validity" defaultValue="timed" className="field mt-1.5">
           <option value="timed">限时活动（有截止时间）</option>
           <option value="longterm">长期有效（没有固定截止时间）</option>
           <option value="oneshot">一次性（领完即止，没有固定截止时间）</option>
@@ -183,6 +242,7 @@ function SubmitFormInner({
 
       {state && !state.ok && (
         <p
+          id="submit-error"
           role="alert"
           aria-live="polite"
           className="border border-brand/30 bg-brand-soft px-3 py-2 text-[13px] text-brand-dark"
@@ -195,6 +255,7 @@ function SubmitFormInner({
         <button
           type="submit"
           disabled={pending}
+          aria-describedby={state && !state.ok ? "submit-error" : undefined}
           className="btn-primary h-10 px-6 text-[14px] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {pending ? "提交中…" : "提交线报"}
@@ -202,6 +263,7 @@ function SubmitFormInner({
         <Link href="/" className="text-[13px] text-ink-3 hover:text-ink">
           返回首页
         </Link>
+        <span className="text-[12px] text-ink-3">填写内容会自动暂存在本机，提交成功后清除</span>
       </div>
     </form>
   );

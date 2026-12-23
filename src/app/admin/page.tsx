@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { AdminSkeleton } from "@/components/skeleton";
 import Link from "next/link";
 import { connection } from "next/server";
 import { and, desc, eq, gt, gte, isNull, lte } from "drizzle-orm";
@@ -7,10 +8,11 @@ import { categories, feedbacks, posts, submissions } from "@/db/schema";
 import { requireSession } from "@/lib/auth";
 import { AdminNav } from "./admin-nav";
 import { PendingTable, type PendingItem } from "./pending-table";
+import { PendingPoller } from "./pending-poller";
 
 export default function AdminPage() {
   return (
-    <Suspense fallback={<p className="p-6 text-[13px] text-ink-3">加载中…</p>}>
+    <Suspense fallback={<AdminSkeleton />}>
       <AdminContent />
     </Suspense>
   );
@@ -126,6 +128,8 @@ async function AdminContent() {
             今日驳回 <b className="font-semibold text-ink-2">{rejectedToday.length}</b>
           </p>
         </div>
+
+        <PendingPoller initialCount={pending.length} />
 
         {pending.length === 0 ? (
           <div className="mt-6 border border-dashed border-ink/25 px-4 py-12 text-center">

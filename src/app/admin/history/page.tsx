@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { AdminSkeleton } from "@/components/skeleton";
 import Link from "next/link";
 import { connection } from "next/server";
 import { desc, eq, inArray } from "drizzle-orm";
@@ -7,10 +8,11 @@ import { categories, submissions } from "@/db/schema";
 import { requireSession } from "@/lib/auth";
 import { reopenSubmission } from "@/app/actions/admin";
 import { AdminNav } from "../admin-nav";
+import { ActionForm } from "@/components/action-form";
 
 export default function AdminHistoryPage() {
   return (
-    <Suspense fallback={<p className="p-6 text-[13px] text-ink-3">加载中…</p>}>
+    <Suspense fallback={<AdminSkeleton />}>
       <AdminHistoryContent />
     </Suspense>
   );
@@ -105,14 +107,22 @@ async function AdminHistoryContent() {
                         )}
                       </td>
                       <td className="px-3 py-3">
-                        <form action={reopen}>
+                        <ActionForm
+                          action={reopen}
+                          confirm={
+                            s.status === "approved"
+                              ? "恢复待审会同时删除已发布的线报，确定继续？"
+                              : "确定把这条提交恢复为待审？"
+                          }
+                          message="已恢复到待审队列"
+                        >
                           <button
                             type="submit"
                             className="h-8 border border-ink/30 px-3 text-[12px] transition-colors hover:border-ink"
                           >
                             恢复待审
                           </button>
-                        </form>
+                        </ActionForm>
                       </td>
                     </tr>
                   );

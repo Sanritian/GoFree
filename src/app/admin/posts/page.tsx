@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { AdminSkeleton } from "@/components/skeleton";
 import Link from "next/link";
 import { connection } from "next/server";
 import { desc, eq, sql } from "drizzle-orm";
@@ -8,6 +9,7 @@ import { requireSession } from "@/lib/auth";
 import { deletePost, setPostDisabled, setPostEnded } from "@/app/actions/admin";
 import { AdminNav } from "../admin-nav";
 import { PlusIcon } from "@/components/icons";
+import { ActionForm } from "@/components/action-form";
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
@@ -21,7 +23,7 @@ const VIEWS = [
 
 export default function AdminPostsPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <Suspense fallback={<p className="p-6 text-[13px] text-ink-3">加载中…</p>}>
+    <Suspense fallback={<AdminSkeleton />}>
       <AdminPostsContent searchParams={searchParams} />
     </Suspense>
   );
@@ -153,31 +155,41 @@ async function AdminPostsContent({ searchParams }: { searchParams: SearchParams 
                           编辑
                         </Link>
                         {isManual && (
-                          <form action={toggleEnded}>
+                          <ActionForm
+                            action={toggleEnded}
+                            message={p.endedAt ? "已恢复有效" : "已标记失效"}
+                          >
                             <button
                               type="submit"
                               className="h-8 border border-ink/30 px-2.5 text-[12px] transition-colors hover:border-ink"
                             >
                               {p.endedAt ? "恢复有效" : "标记失效"}
                             </button>
-                          </form>
+                          </ActionForm>
                         )}
-                        <form action={toggleDisabled}>
+                        <ActionForm
+                          action={toggleDisabled}
+                          message={p.isDisabled ? "已恢复上线" : "已下线"}
+                        >
                           <button
                             type="submit"
                             className="h-8 border border-ink/30 px-2.5 text-[12px] transition-colors hover:border-ink"
                           >
                             {p.isDisabled ? "恢复上线" : "下线"}
                           </button>
-                        </form>
-                        <form action={remove}>
+                        </ActionForm>
+                        <ActionForm
+                          action={remove}
+                          confirm={`确定删除「${p.title}」？删除后不可恢复。`}
+                          message="已删除"
+                        >
                           <button
                             type="submit"
                             className="h-8 border border-brand/40 px-2.5 text-[12px] text-brand-dark transition-colors hover:border-brand"
                           >
                             删除
                           </button>
-                        </form>
+                        </ActionForm>
                       </div>
                     </td>
                   </tr>
