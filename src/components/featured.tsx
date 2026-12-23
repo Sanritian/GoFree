@@ -39,6 +39,9 @@ export function FeaturedSection({ posts }: { posts: PostView[] }) {
           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 sm:pr-16">
             <span className="tag">{post.categoryName}</span>
             {post.vendor && <span className="tag border-ink/40 text-ink">{post.vendor}</span>}
+            {post.suffix && (
+              <span className="tag border-ink/40 font-mono text-ink">{post.suffix}</span>
+            )}
             {post.value && (
               <span className="tag border-brand/40 bg-brand-soft text-brand-dark">
                 {post.value}

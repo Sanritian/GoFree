@@ -1,6 +1,8 @@
 /** AI 大模型羊毛相关枚举与展示文案 */
 
+/** 厂商 / 平台建议项（输入框的 datalist，可自由填写） */
 export const VENDORS = [
+  // AI 大模型
   "OpenAI",
   "Claude",
   "Gemini",
@@ -12,12 +14,25 @@ export const VENDORS = [
   "文心一言",
   "Cursor",
   "GitHub Copilot",
+  // 域名 / 主机
+  "Namecheap",
+  "Cloudflare",
+  "Porkbun",
+  "阿里云",
+  "腾讯云",
+  "eu.org",
+  "js.org",
+  "is-a.dev",
+  "GitHub Student Pack",
   "其他",
 ] as const;
 
 export const OFFER_TYPES = {
   free_credit: "免费额度 / 赠金",
   free_model: "限免模型",
+  free_first_year: "首年免费",
+  free_subdomain: "免费子域名",
+  free_longterm: "长期免费",
   discount: "订阅折扣",
   student: "学生认证",
   trial: "新用户试用",
@@ -40,6 +55,8 @@ export const REQUIREMENTS = {
   realname: "需实名",
   invite: "需邀请",
   client: "需特定客户端",
+  github: "需 GitHub 账号 / PR",
+  icp: "需备案",
 } as const;
 export type Requirement = keyof typeof REQUIREMENTS;
 

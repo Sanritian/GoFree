@@ -57,6 +57,10 @@ export const posts = sqliteTable("posts", {
   trustLevel: text("trust_level"),
   /** 是否含邀请码 / 返利链接 */
   hasReferral: integer("has_referral", { mode: "boolean" }).notNull().default(false),
+  /** 域名后缀，如 .me / .tech / 子域名 */
+  suffix: text("suffix"),
+  /** 续费价格 / 续费说明 */
+  renewalPrice: text("renewal_price"),
   createdAt: integer("created_at", { mode: "timestamp" })
     .notNull()
     .default(sql`(unixepoch())`),
@@ -89,6 +93,8 @@ export const submissions = sqliteTable("submissions", {
   riskNote: text("risk_note"),
   tags: text("tags"),
   hasReferral: integer("has_referral", { mode: "boolean" }).notNull().default(false),
+  suffix: text("suffix"),
+  renewalPrice: text("renewal_price"),
   status: text("status", { enum: ["pending", "approved", "rejected"] })
     .notNull()
     .default("pending"),

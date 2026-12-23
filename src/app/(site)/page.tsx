@@ -43,6 +43,7 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
   const offerType = firstParam(sp.type) || undefined;
   const region = firstParam(sp.region) || undefined;
   const tag = firstParam(sp.tag) || undefined;
+  const suffix = firstParam(sp.suffix) || undefined;
   const pageRaw = Number(firstParam(sp.page));
   const page = Number.isInteger(pageRaw) && pageRaw > 1 ? Math.min(pageRaw, 50) : 1;
 
@@ -56,6 +57,7 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
       offerType,
       region,
       tag,
+      suffix,
       limit: page * PAGE_SIZE + 1,
     }),
   ]);
@@ -83,11 +85,12 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
     if (offerType) params.set("type", offerType);
     if (region) params.set("region", region);
     if (tag) params.set("tag", tag);
+    if (suffix) params.set("suffix", suffix);
     if (n > 1) params.set("page", String(n));
     const qs = params.toString();
     return qs ? `/?${qs}` : "/";
   };
-  const hasAiFilter = Boolean(vendor || offerType || region || tag);
+  const hasAiFilter = Boolean(vendor || offerType || region || tag || suffix);
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-5 sm:py-8 lg:grid lg:grid-cols-12 lg:gap-10">
@@ -130,6 +133,14 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
             placeholder="标签，如：学生"
             aria-label="按标签筛选"
             className="field h-9 w-32"
+          />
+          <input
+            type="text"
+            name="suffix"
+            defaultValue={suffix ?? ""}
+            placeholder="后缀，如：.me"
+            aria-label="按域名后缀筛选"
+            className="field h-9 w-28 font-mono"
           />
           <button type="submit" className="h-9 border border-ink/30 px-3 transition-colors hover:border-ink">
             筛选

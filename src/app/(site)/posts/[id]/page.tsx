@@ -113,6 +113,9 @@ async function PostContentWrapper({ params }: { params: Params }) {
         <div className="mt-4 flex flex-wrap items-center gap-x-1.5 gap-y-1">
           <span className="tag">{post.categoryName}</span>
           {post.vendor && <span className="tag border-ink/40 text-ink">{post.vendor}</span>}
+          {post.suffix && (
+            <span className="tag border-ink/40 font-mono text-ink">{post.suffix}</span>
+          )}
           {post.value && (
             <span className="tag border-brand/40 bg-brand-soft text-brand-dark">{post.value}</span>
           )}
@@ -334,6 +337,8 @@ function ActionCard({
     stockStatus: string;
     trustLevel: string | null;
     verifiedAt: Date | null;
+    suffix: string | null;
+    renewalPrice: string | null;
   };
   hostname: string;
   expired: boolean;
@@ -413,6 +418,18 @@ function ActionCard({
           <div className="flex justify-between gap-3">
             <dt className="text-ink-3">额度 / 价值</dt>
             <dd className="text-ink">{post.value}</dd>
+          </div>
+        )}
+        {post.suffix && (
+          <div className="flex justify-between gap-3">
+            <dt className="text-ink-3">域名后缀</dt>
+            <dd className="font-mono text-ink">{post.suffix}</dd>
+          </div>
+        )}
+        {post.renewalPrice && (
+          <div className="flex justify-between gap-3">
+            <dt className="text-ink-3">续费价格</dt>
+            <dd className="text-right text-ink">{post.renewalPrice}</dd>
           </div>
         )}
         {post.region && (

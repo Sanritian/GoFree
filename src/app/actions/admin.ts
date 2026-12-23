@@ -81,6 +81,8 @@ function readPostForm(formData: FormData) {
   const trustRaw = String(formData.get("trustLevel") ?? "").trim();
   const trustLevel = ["tested", "official", "community"].includes(trustRaw) ? trustRaw : null;
   const hasReferral = formData.get("hasReferral") === "on";
+  const suffix = String(formData.get("suffix") ?? "").trim().slice(0, 30) || null;
+  const renewalPrice = String(formData.get("renewalPrice") ?? "").trim().slice(0, 80) || null;
 
   return {
     title,
@@ -103,6 +105,8 @@ function readPostForm(formData: FormData) {
     stockStatus,
     trustLevel,
     hasReferral,
+    suffix,
+    renewalPrice,
   };
 }
 
@@ -367,6 +371,8 @@ export async function approveSubmission(id: number): Promise<void> {
       riskNote: sub.riskNote,
       tags: sub.tags,
       hasReferral: sub.hasReferral,
+      suffix: sub.suffix,
+      renewalPrice: sub.renewalPrice,
       isFeatured: false,
       isDisabled: false,
       isDraft: false,

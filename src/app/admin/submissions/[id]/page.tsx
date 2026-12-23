@@ -85,6 +85,8 @@ async function EditSubmissionContent({
               stockStatus: "available",
               trustLevel: null,
               hasReferral: sub.hasReferral,
+              suffix: sub.suffix,
+              renewalPrice: sub.renewalPrice,
             }}
             source="community"
             extra={

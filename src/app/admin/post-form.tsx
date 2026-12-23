@@ -34,6 +34,8 @@ export type PostFormDefaults = {
   stockStatus?: string;
   trustLevel?: string | null;
   hasReferral?: boolean;
+  suffix?: string | null;
+  renewalPrice?: string | null;
 };
 
 function toLocalInput(date: Date | null): string {
@@ -246,22 +248,28 @@ export function PostForm({
         </div>
         <details className="border border-line-strong bg-paper px-4 py-3" open={Boolean(defaults.vendor || defaults.offerType || defaults.value)}>
           <summary className="cursor-pointer text-[14px] font-medium">
-            AI 大模型羊毛信息 <span className="font-normal text-ink-3">（选填）</span>
+            AI / 域名羊毛信息 <span className="font-normal text-ink-3">（选填）</span>
           </summary>
           <div className="mt-4 space-y-5">
             <div className="grid gap-5 sm:grid-cols-3">
               <div>
                 <label htmlFor="vendor" className="block text-[13px] font-medium">
-                  厂商 / 模型
+                  厂商 / 平台
                 </label>
-                <select id="vendor" name="vendor" defaultValue={defaults.vendor ?? ""} className="field mt-1.5">
-                  <option value="">不适用</option>
+                <input
+                  id="vendor"
+                  name="vendor"
+                  list="admin-vendor-suggestions"
+                  maxLength={40}
+                  defaultValue={defaults.vendor ?? ""}
+                  placeholder="如 OpenAI、Namecheap"
+                  className="field mt-1.5"
+                />
+                <datalist id="admin-vendor-suggestions">
                   {VENDORS.map((v) => (
-                    <option key={v} value={v}>
-                      {v}
-                    </option>
+                    <option key={v} value={v} />
                   ))}
-                </select>
+                </datalist>
               </div>
               <div>
                 <label htmlFor="offerType" className="block text-[13px] font-medium">
@@ -302,6 +310,20 @@ export function PostForm({
                   兑换码 / 优惠码
                 </label>
                 <input id="code" name="code" maxLength={120} defaultValue={defaults.code ?? ""} className="field mt-1.5 font-mono text-[13px]" />
+              </div>
+            </div>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label htmlFor="suffix" className="block text-[13px] font-medium">
+                  域名后缀 <span className="font-normal text-ink-3">（域名类填写）</span>
+                </label>
+                <input id="suffix" name="suffix" maxLength={30} defaultValue={defaults.suffix ?? ""} placeholder="如 .me / .tech / 免费子域名" className="field mt-1.5 font-mono text-[13px]" />
+              </div>
+              <div>
+                <label htmlFor="renewalPrice" className="block text-[13px] font-medium">
+                  续费价格 <span className="font-normal text-ink-3">（域名类填写）</span>
+                </label>
+                <input id="renewalPrice" name="renewalPrice" maxLength={80} defaultValue={defaults.renewalPrice ?? ""} placeholder="如：首年免费，续费 ¥69/年" className="field mt-1.5" />
               </div>
             </div>
             <fieldset>

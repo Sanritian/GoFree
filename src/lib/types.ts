@@ -32,6 +32,10 @@ export type PostWithCategory = {
   verifiedAt: Date | null;
   trustLevel: string | null;
   hasReferral: boolean;
+  /** 域名后缀，如 .me / .tech / 子域名 */
+  suffix: string | null;
+  /** 续费价格 / 续费说明 */
+  renewalPrice: string | null;
 };
 
 export type Category = { id: number; slug: string; name: string };

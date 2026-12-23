@@ -23,6 +23,8 @@ export type CreateSubmissionInput = {
   riskNote?: string;
   tags?: string[];
   hasReferral?: boolean;
+  suffix?: string;
+  renewalPrice?: string;
 };
 
 export type ValidationResult =
@@ -75,6 +77,8 @@ export async function validateSubmission(input: unknown): Promise<ValidationResu
         .slice(0, 10)
     : [];
   const hasReferral = raw.hasReferral === true;
+  const suffix = str(raw.suffix).slice(0, 30) || undefined;
+  const renewalPrice = str(raw.renewalPrice).slice(0, 80) || undefined;
 
   if (title.length < 1 || title.length > 80) {
     return { ok: false, error: "标题需为 1–80 个字" };
@@ -138,6 +142,8 @@ export async function validateSubmission(input: unknown): Promise<ValidationResu
       riskNote,
       tags,
       hasReferral,
+      suffix,
+      renewalPrice,
       categoryId: cat[0].id,
     },
   };

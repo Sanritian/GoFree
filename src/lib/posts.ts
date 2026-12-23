@@ -31,6 +31,8 @@ const baseColumns = {
   verifiedAt: posts.verifiedAt,
   trustLevel: posts.trustLevel,
   hasReferral: posts.hasReferral,
+  suffix: posts.suffix,
+  renewalPrice: posts.renewalPrice,
 };
 
 type Row = {
@@ -60,6 +62,8 @@ type Row = {
   verifiedAt: Date | null;
   trustLevel: string | null;
   hasReferral: boolean;
+  suffix: string | null;
+  renewalPrice: string | null;
 };
 
 function toPost(row: Row, now: Date): PostWithCategory {
@@ -91,6 +95,7 @@ export async function getPublishedPosts(opts?: {
   tag?: string;
   region?: string;
   offerType?: string;
+  suffix?: string;
 }): Promise<PostWithCategory[]> {
   const now = new Date();
   const conditions = [
@@ -115,6 +120,10 @@ export async function getPublishedPosts(opts?: {
     const escapedTag = opts.tag.replace(/[%_\\]/g, (m) => `\\${m}`);
     conditions.push(like(posts.tags, `%${escapedTag}%`));
   }
+  if (opts?.suffix) {
+    const escapedSuffix = opts.suffix.replace(/[%_\\]/g, (m) => `\\${m}`);
+    conditions.push(like(posts.suffix, `%${escapedSuffix}%`));
+  }
   const q = opts?.q?.trim();
   if (q) {
     const escaped = q.replace(/[%_\\]/g, (m) => `\\${m}`);
@@ -127,6 +136,8 @@ export async function getPublishedPosts(opts?: {
         like(posts.vendor, pattern),
         like(posts.tags, pattern),
         like(posts.value, pattern),
+        like(posts.suffix, pattern),
+        like(posts.renewalPrice, pattern),
       )!,
     );
   }

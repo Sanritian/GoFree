@@ -76,6 +76,8 @@ async function EditPostContent({ params }: { params: Promise<{ id: string }> }) 
               stockStatus: post.stockStatus,
               trustLevel: post.trustLevel,
               hasReferral: post.hasReferral,
+              suffix: post.suffix,
+              renewalPrice: post.renewalPrice,
             }}
           />
         </div>

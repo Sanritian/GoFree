@@ -80,6 +80,8 @@ function SubmitFormInner({
           .map((s) => s.trim())
           .filter(Boolean),
         hasReferral: formData.get("hasReferral") === "on",
+        suffix: String(formData.get("suffix") ?? "").trim(),
+        renewalPrice: String(formData.get("renewalPrice") ?? "").trim(),
       };
       const honeypot = String(formData.get("website") ?? "");
       const res = await createSubmission(input, honeypot, startedAt.current);
@@ -226,22 +228,27 @@ function SubmitFormInner({
 
       <details className="border border-line-strong bg-surface px-4 py-3">
         <summary className="cursor-pointer text-[14px] font-medium">
-          AI 大模型羊毛信息 <span className="font-normal text-ink-3">（选填，AI 类线报建议填写）</span>
+          AI / 域名羊毛信息 <span className="font-normal text-ink-3">（选填，AI 大模型、免费域名类线报建议填写）</span>
         </summary>
         <div className="mt-4 space-y-5">
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
               <label htmlFor="vendor" className="block text-[13px] font-medium">
-                厂商 / 模型
+                厂商 / 平台
               </label>
-              <select id="vendor" name="vendor" defaultValue="" className="field mt-1.5">
-                <option value="">不适用 / 不确定</option>
+              <input
+                id="vendor"
+                name="vendor"
+                list="vendor-suggestions"
+                maxLength={40}
+                placeholder="如 OpenAI、DeepSeek、Namecheap、Cloudflare"
+                className="field mt-1.5"
+              />
+              <datalist id="vendor-suggestions">
                 {VENDORS.map((v) => (
-                  <option key={v} value={v}>
-                    {v}
-                  </option>
+                  <option key={v} value={v} />
                 ))}
-              </select>
+              </datalist>
             </div>
             <div>
               <label htmlFor="offerType" className="block text-[13px] font-medium">
@@ -295,6 +302,32 @@ function SubmitFormInner({
               ))}
             </div>
           </fieldset>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label htmlFor="suffix" className="block text-[13px] font-medium">
+                域名后缀 <span className="font-normal text-ink-3">（域名类填写）</span>
+              </label>
+              <input
+                id="suffix"
+                name="suffix"
+                maxLength={30}
+                placeholder="如 .me / .tech / 免费子域名"
+                className="field mt-1.5 font-mono text-[13px]"
+              />
+            </div>
+            <div>
+              <label htmlFor="renewalPrice" className="block text-[13px] font-medium">
+                续费价格 <span className="font-normal text-ink-3">（域名类填写）</span>
+              </label>
+              <input
+                id="renewalPrice"
+                name="renewalPrice"
+                maxLength={80}
+                placeholder="如：首年免费，续费 ¥69/年"
+                className="field mt-1.5"
+              />
+            </div>
+          </div>
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
               <label htmlFor="code" className="block text-[13px] font-medium">

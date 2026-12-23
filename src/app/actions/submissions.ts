@@ -90,6 +90,8 @@ export async function createSubmission(
       riskNote: v.data.riskNote ?? null,
       tags: v.data.tags?.length ? v.data.tags.join(",") : null,
       hasReferral: v.data.hasReferral ?? false,
+      suffix: v.data.suffix ?? null,
+      renewalPrice: v.data.renewalPrice ?? null,
       ip,
       userAgent,
       status: "pending",
