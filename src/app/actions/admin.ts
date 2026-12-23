@@ -37,15 +37,11 @@ function normalizeSchedule(validity: Validity, expiresAt: Date | null) {
 
 function revalidateAll() {
   revalidatePath("/");
-  revalidatePath("/archive");
   revalidatePath("/admin");
   revalidatePath("/admin/posts");
   revalidatePath("/admin/categories");
-  revalidatePath("/admin/history");
-  revalidatePath("/admin/feedbacks");
-  revalidatePath("/admin/logs");
-  revalidatePath("/admin/stats");
   revalidatePath("/admin/settings");
+  revalidatePath("/admin/records");
 }
 
 function readPostForm(formData: FormData) {

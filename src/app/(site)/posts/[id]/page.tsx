@@ -205,7 +205,6 @@ async function PostContentWrapper({ params }: { params: Params }) {
             hostname={hostname}
             expired={expired}
             endLabel={view.endLabel}
-            publishedLabel={formatTime(post.publishedAt)}
           />
         </div>
 
@@ -286,7 +285,6 @@ async function PostContentWrapper({ params }: { params: Params }) {
             hostname={hostname}
             expired={expired}
             endLabel={view.endLabel}
-            publishedLabel={formatTime(post.publishedAt)}
           />
         </div>
       </aside>
@@ -299,7 +297,6 @@ function ActionCard({
   hostname,
   expired,
   endLabel,
-  publishedLabel,
 }: {
   post: {
     id: number;
@@ -317,7 +314,6 @@ function ActionCard({
   hostname: string;
   expired: boolean;
   endLabel: string;
-  publishedLabel: string;
 }) {
   return (
     <section
@@ -358,27 +354,9 @@ function ActionCard({
             )}
           </dd>
         </div>
-        <div className="flex justify-between gap-3">
-          <dt className="text-ink-3">分类</dt>
-          <dd className="text-ink">{post.categoryName}</dd>
-        </div>
-        <div className="flex justify-between gap-3">
-          <dt className="text-ink-3">来源</dt>
-          <dd className="text-ink">
-            {post.source === "official" ? "官方渠道" : "网友提交"}
-          </dd>
-        </div>
-        <div className="flex justify-between gap-3">
-          <dt className="text-ink-3">发布时间</dt>
-          <dd className="font-mono tabular-nums text-ink">{publishedLabel}</dd>
-        </div>
-        <div className="flex justify-between gap-3">
-          <dt className="text-ink-3">审核状态</dt>
-          <dd className="text-ok">已人工审核</dd>
-        </div>
         {post.vendor && (
           <div className="flex justify-between gap-3">
-            <dt className="text-ink-3">厂商 / 模型</dt>
+            <dt className="text-ink-3">厂商 / 平台</dt>
             <dd className="text-ink">{post.vendor}</dd>
           </div>
         )}
@@ -386,12 +364,6 @@ function ActionCard({
           <div className="flex justify-between gap-3">
             <dt className="text-ink-3">优惠类型</dt>
             <dd className="text-ink">{post.offerType}</dd>
-          </div>
-        )}
-        {post.value && (
-          <div className="flex justify-between gap-3">
-            <dt className="text-ink-3">额度 / 价值</dt>
-            <dd className="text-ink">{post.value}</dd>
           </div>
         )}
         {post.requirements.length > 0 && (

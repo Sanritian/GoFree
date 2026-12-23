@@ -16,9 +16,6 @@ export function SiteFooter() {
           <Link href="/feedback" className="underline-offset-2 hover:text-ink hover:underline">
             纠错反馈
           </Link>
-          <Link href="/archive" className="underline-offset-2 hover:text-ink hover:underline">
-            往期归档
-          </Link>
           <a href="/feed.xml" className="underline-offset-2 hover:text-ink hover:underline">
             RSS 订阅
           </a>

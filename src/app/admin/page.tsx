@@ -222,7 +222,7 @@ async function AdminContent({ searchParams }: { searchParams: SearchParams }) {
               {pendingFeedbacks.length > 0 && (
                 <li>
                   · 有 {pendingFeedbacks.length} 条纠错反馈待处理，{" "}
-                  <Link href="/admin/feedbacks" className="text-brand hover:text-brand-dark">
+                  <Link href="/admin/records?tab=feedbacks" className="text-brand hover:text-brand-dark">
                     去查看
                   </Link>
                 </li>
@@ -317,7 +317,7 @@ async function AdminContent({ searchParams }: { searchParams: SearchParams }) {
           {pendingFeedbacks.length > 0 && (
             <p className="mt-3 text-[13px] text-ink-2">
               有 <b className="text-ink">{pendingFeedbacks.length}</b> 条纠错反馈待处理，
-              <Link href="/admin/feedbacks" className="text-brand hover:text-brand-dark">
+              <Link href="/admin/records?tab=feedbacks" className="text-brand hover:text-brand-dark">
                 去查看
               </Link>
             </p>

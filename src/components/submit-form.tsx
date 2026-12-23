@@ -74,12 +74,6 @@ function SubmitFormInner({
           .map((s) => s.trim())
           .filter(Boolean),
         value: String(formData.get("value") ?? "").trim(),
-        code: String(formData.get("code") ?? "").trim(),
-        tags: String(formData.get("tags") ?? "")
-          .split(/[,，\n]+/)
-          .map((s) => s.trim())
-          .filter(Boolean),
-        hasReferral: formData.get("hasReferral") === "on",
       };
       const honeypot = String(formData.get("website") ?? "");
       const res = await createSubmission(input, honeypot, startedAt.current);
@@ -226,7 +220,7 @@ function SubmitFormInner({
 
       <details className="border border-line-strong bg-surface px-4 py-3">
         <summary className="cursor-pointer text-[14px] font-medium">
-          AI / 域名羊毛信息 <span className="font-normal text-ink-3">（选填，AI 大模型、免费域名类线报建议填写）</span>
+          更多信息 <span className="font-normal text-ink-3">（选填：厂商/平台、优惠类型、额度、门槛；优惠码等可在补充说明里写）</span>
         </summary>
         <div className="mt-4 space-y-5">
           <div className="grid gap-5 sm:grid-cols-2">
@@ -279,36 +273,6 @@ function SubmitFormInner({
               className="field mt-1.5"
             />
           </div>
-          <div className="grid gap-5 sm:grid-cols-2">
-            <div>
-              <label htmlFor="code" className="block text-[13px] font-medium">
-                兑换码 / 优惠码
-              </label>
-              <input
-                id="code"
-                name="code"
-                maxLength={120}
-                placeholder="没有可不填"
-                className="field mt-1.5 font-mono text-[13px]"
-              />
-            </div>
-            <div>
-              <label htmlFor="tags" className="block text-[13px] font-medium">
-                标签 <span className="font-normal text-ink-3">（逗号分隔）</span>
-              </label>
-              <input
-                id="tags"
-                name="tags"
-                maxLength={100}
-                placeholder="如：免费额度,API,学生"
-                className="field mt-1.5"
-              />
-            </div>
-          </div>
-          <label className="flex items-center gap-2 text-[13px]">
-            <input type="checkbox" name="hasReferral" />
-            链接含邀请码 / 返利参数
-          </label>
         </div>
       </details>
 

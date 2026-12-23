@@ -4,25 +4,14 @@ import { PlusIcon } from "@/components/icons";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { ShortcutHelp } from "./shortcut-help";
 
-export type AdminTab =
-  | "pending"
-  | "posts"
-  | "categories"
-  | "history"
-  | "feedbacks"
-  | "stats"
-  | "logs"
-  | "settings";
+export type AdminTab = "pending" | "posts" | "categories" | "records" | "settings";
 
 const TABS: { key: AdminTab; href: string; label: string }[] = [
   { key: "pending", href: "/admin", label: "待审队列" },
   { key: "posts", href: "/admin/posts", label: "线报管理" },
   { key: "categories", href: "/admin/categories", label: "分类管理" },
-  { key: "history", href: "/admin/history", label: "审核历史" },
-  { key: "feedbacks", href: "/admin/feedbacks", label: "纠错反馈" },
-  { key: "stats", href: "/admin/stats", label: "数据统计" },
-  { key: "logs", href: "/admin/logs", label: "操作日志" },
-  { key: "settings", href: "/admin/settings", label: "站点设置" },
+  { key: "records", href: "/admin/records", label: "记录" },
+  { key: "settings", href: "/admin/settings", label: "设置" },
 ];
 
 export function AdminNav({ active }: { active: AdminTab }) {
