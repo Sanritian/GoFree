@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* 方向 A「今日快报」纸媒风 · 设计 Token（docs/design-directions.md 第 3 节） */
 @theme {
   --color-paper: #fbfaf7;
@@ -29,6 +31,29 @@
     serif;
   --font-mono:
     ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", monospace;
+}
+
+/* 夜间模式：覆盖同一套 token，组件无需改动 */
+html.dark {
+  color-scheme: dark;
+  --color-paper: #141517;
+  --color-surface: #1c1e21;
+  --color-ink: #eceae4;
+  --color-ink-2: #b4b1a9;
+  --color-ink-3: #8a8880;
+  --color-ink-4: #5c5c58;
+  --color-line: #2a2c30;
+  --color-line-strong: #3c3f44;
+  --color-brand: #d9482f;
+  --color-brand-dark: #f06a52;
+  --color-brand-soft: #2a1a16;
+  --color-brand-tint: #35201b;
+  --color-ok: #4cc38a;
+  --color-ok-soft: #16281f;
+  --color-warn: #e0a24a;
+  --color-warn-soft: #2c2317;
+  --color-dead: #8a8880;
+  --color-dead-soft: #202225;
 }
 
 body {
@@ -65,7 +90,7 @@ body {
     @apply border-brand font-semibold text-ink;
   }
   .btn-primary {
-    @apply inline-flex select-none items-center justify-center gap-1.5 bg-brand font-medium text-white transition hover:bg-brand-dark active:translate-y-px;
+    @apply inline-flex select-none items-center justify-center gap-1.5 bg-brand font-medium text-white transition hover:bg-brand-dark active:translate-y-px dark:hover:text-paper;
   }
   .btn-secondary {
     @apply inline-flex select-none items-center justify-center gap-1.5 border border-ink/60 font-medium text-ink transition-colors hover:bg-ink hover:text-paper;
