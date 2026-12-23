@@ -9,6 +9,7 @@ import { requireSession } from "@/lib/auth";
 import { AdminNav } from "./admin-nav";
 import { PendingTable, type PendingItem } from "./pending-table";
 import { PendingPoller } from "./pending-poller";
+import { normalizeUrl, similarTitle } from "@/lib/normalize";
 
 export default function AdminPage() {
   return (
@@ -34,12 +35,13 @@ async function AdminContent() {
     `${new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai" }).format(now)}T00:00:00+08:00`,
   );
 
-  const [pending, approvedToday, rejectedToday, expiring, manualActive, pendingFeedbacks] =
+  const [pending, approvedToday, rejectedToday, expiring, manualActive, pendingFeedbacks, existingPosts] =
     await Promise.all([
       db
         .select({
           id: submissions.id,
           title: submissions.title,
+          content: submissions.content,
           url: submissions.url,
           nickname: submissions.nickname,
           contact: submissions.contact,
@@ -93,6 +95,10 @@ async function AdminContent() {
         .select({ id: feedbacks.id })
         .from(feedbacks)
         .where(eq(feedbacks.status, "pending")),
+      db
+        .select({ id: posts.id, title: posts.title, url: posts.url })
+        .from(posts)
+        .where(isNull(posts.deletedAt)),
     ]);
 
   const items: PendingItem[] = pending.map((s) => {
@@ -100,9 +106,30 @@ async function AdminContent() {
     try {
       host = new URL(s.url).hostname;
     } catch {}
+    const target = normalizeUrl(s.url);
+    let dupReason = "";
+    const samePost = existingPosts.find((p) => normalizeUrl(p.url) === target);
+    if (samePost) dupReason = `与已收录线报 #${samePost.id} 链接相同`;
+    if (!dupReason) {
+      const samePending = pending.find(
+        (o) => o.id !== s.id && normalizeUrl(o.url) === target,
+      );
+      if (samePending) dupReason = `与待审提交 #${samePending.id} 链接相同`;
+    }
+    if (!dupReason) {
+      const similarPost = existingPosts.find((p) => similarTitle(p.title, s.title));
+      if (similarPost) dupReason = `标题与已收录线报 #${similarPost.id} 相似`;
+    }
+    if (!dupReason) {
+      const similarPending = pending.find(
+        (o) => o.id !== s.id && similarTitle(o.title, s.title),
+      );
+      if (similarPending) dupReason = `标题与待审提交 #${similarPending.id} 相似`;
+    }
     return {
       id: s.id,
       title: s.title,
+      content: s.content,
       url: s.url,
       host,
       nickname: s.nickname,
@@ -111,6 +138,7 @@ async function AdminContent() {
       ip: s.ip,
       categoryName: s.categoryName,
       validityLabel: VALIDITY_LABEL[s.validity] ?? "限时",
+      dupReason: dupReason || undefined,
     };
   });
 

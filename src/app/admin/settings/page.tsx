@@ -25,7 +25,7 @@ async function AdminSettingsContent({ searchParams }: { searchParams: SearchPara
   return (
     <>
       <AdminNav active="settings" />
-      <main className="mx-auto max-w-3xl px-4 py-6">
+      <main className="mx-auto max-w-6xl px-4 py-6">
         <h1 className="font-serif text-[22px] font-bold">站点设置</h1>
         <p className="mt-1 text-[13px] text-ink-3">
           修改后前台报头、信任条、期号和公告会立即更新。
@@ -89,6 +89,71 @@ async function AdminSettingsContent({ searchParams }: { searchParams: SearchPara
               placeholder="例如：春节期间审核可能延迟，敬请谅解"
               className="field mt-1.5 resize-y"
             />
+          </div>
+          <div className="border-t border-line pt-5">
+            <h2 className="font-serif text-[17px] font-bold">新提交通知</h2>
+            <p className="mt-1 text-[12px] text-ink-3">
+              有网友提交新线报时推送到群或 Telegram；留空表示不启用。环境变量（NOTIFY_WEBHOOK_URL 等）优先于此处的配置。
+            </p>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label htmlFor="notifyWebhookUrl" className="block text-[14px] font-medium">
+                机器人 Webhook 地址
+              </label>
+              <input
+                id="notifyWebhookUrl"
+                name="notifyWebhookUrl"
+                type="url"
+                defaultValue={settings.notifyWebhookUrl}
+                placeholder="https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=..."
+                className="field mt-1.5"
+              />
+            </div>
+            <div>
+              <label htmlFor="notifyWebhookType" className="block text-[14px] font-medium">
+                Webhook 类型
+              </label>
+              <select
+                id="notifyWebhookType"
+                name="notifyWebhookType"
+                defaultValue={settings.notifyWebhookType || "wecom"}
+                className="field mt-1.5"
+              >
+                <option value="wecom">企业微信</option>
+                <option value="dingtalk">钉钉</option>
+                <option value="feishu">飞书</option>
+                <option value="json">通用 JSON（{"{ text }"}）</option>
+              </select>
+            </div>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label htmlFor="telegramBotToken" className="block text-[14px] font-medium">
+                Telegram Bot Token
+              </label>
+              <input
+                id="telegramBotToken"
+                name="telegramBotToken"
+                defaultValue={settings.telegramBotToken}
+                placeholder="123456:ABC..."
+                autoComplete="off"
+                className="field mt-1.5 font-mono text-[12px]"
+              />
+            </div>
+            <div>
+              <label htmlFor="telegramChatId" className="block text-[14px] font-medium">
+                Telegram Chat ID
+              </label>
+              <input
+                id="telegramChatId"
+                name="telegramChatId"
+                defaultValue={settings.telegramChatId}
+                placeholder="-1001234567890"
+                autoComplete="off"
+                className="field mt-1.5 font-mono text-[12px]"
+              />
+            </div>
           </div>
           <div className="border-t border-line pt-5">
             <button type="submit" className="btn-primary h-10 px-6 text-[14px]">

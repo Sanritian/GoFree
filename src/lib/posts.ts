@@ -61,7 +61,12 @@ export async function getPublishedPosts(opts?: {
   limit?: number;
 }): Promise<PostWithCategory[]> {
   const now = new Date();
-  const conditions = [eq(posts.isDisabled, false), lte(posts.publishedAt, now)];
+  const conditions = [
+    eq(posts.isDisabled, false),
+    eq(posts.isDraft, false),
+    isNull(posts.deletedAt),
+    lte(posts.publishedAt, now),
+  ];
   if (opts?.categorySlug) {
     conditions.push(eq(categories.slug, opts.categorySlug));
   }
@@ -106,7 +111,15 @@ export async function getPostById(id: number): Promise<PostWithCategory | null> 
     .select(baseColumns)
     .from(posts)
     .innerJoin(categories, eq(posts.categoryId, categories.id))
-    .where(and(eq(posts.id, id), eq(posts.isDisabled, false), lte(posts.publishedAt, now)))
+    .where(
+      and(
+        eq(posts.id, id),
+        eq(posts.isDisabled, false),
+        eq(posts.isDraft, false),
+        isNull(posts.deletedAt),
+        lte(posts.publishedAt, now),
+      ),
+    )
     .limit(1);
   if (rows.length === 0) return null;
   return toPost(rows[0], now);

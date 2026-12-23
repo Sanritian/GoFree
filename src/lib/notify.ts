@@ -1,14 +1,29 @@
+import { getSettings } from "./settings";
+
 /**
- * 新提交通知：任选其一，全部通过环境变量配置，未配置则静默跳过。
- * - NOTIFY_WEBHOOK_URL + NOTIFY_WEBHOOK_TYPE（wecom | dingtalk | feishu | json）
- * - TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID
+ * 新提交通知：后台「站点设置」里配置，或通过环境变量配置（环境变量优先）。
+ * - webhook：NOTIFY_WEBHOOK_URL + NOTIFY_WEBHOOK_TYPE（wecom | dingtalk | feishu | json）
+ * - Telegram：TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID
  */
 export async function notifyNewSubmission(text: string): Promise<void> {
+  let settings: Awaited<ReturnType<typeof getSettings>> | null = null;
+  try {
+    settings = await getSettings();
+  } catch {
+    settings = null;
+  }
+
+  const webhook =
+    process.env.NOTIFY_WEBHOOK_URL || settings?.notifyWebhookUrl || "";
+  const type =
+    process.env.NOTIFY_WEBHOOK_TYPE || settings?.notifyWebhookType || "wecom";
+  const tgToken =
+    process.env.TELEGRAM_BOT_TOKEN || settings?.telegramBotToken || "";
+  const tgChat = process.env.TELEGRAM_CHAT_ID || settings?.telegramChatId || "";
+
   const tasks: Promise<unknown>[] = [];
 
-  const webhook = process.env.NOTIFY_WEBHOOK_URL;
   if (webhook) {
-    const type = process.env.NOTIFY_WEBHOOK_TYPE ?? "wecom";
     let body: unknown;
     if (type === "feishu") {
       body = { msg_type: "text", content: { text } };
@@ -27,8 +42,6 @@ export async function notifyNewSubmission(text: string): Promise<void> {
     );
   }
 
-  const tgToken = process.env.TELEGRAM_BOT_TOKEN;
-  const tgChat = process.env.TELEGRAM_CHAT_ID;
   if (tgToken && tgChat) {
     tasks.push(
       fetch(`https://api.telegram.org/bot${tgToken}/sendMessage`, {

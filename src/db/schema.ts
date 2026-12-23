@@ -26,6 +26,10 @@ export const posts = sqliteTable("posts", {
     .default("timed"),
   isFeatured: integer("is_featured", { mode: "boolean" }).notNull().default(false),
   isDisabled: integer("is_disabled", { mode: "boolean" }).notNull().default(false),
+  /** 草稿：前台不展示，后台可编辑后发布 */
+  isDraft: integer("is_draft", { mode: "boolean" }).notNull().default(false),
+  /** 软删除时间：进入回收站，可恢复或彻底删除 */
+  deletedAt: integer("deleted_at", { mode: "timestamp" }),
   publishedAt: integer("published_at", { mode: "timestamp" })
     .notNull()
     .default(sql`(unixepoch())`),
@@ -86,6 +90,18 @@ export const feedbacks = sqliteTable("feedbacks", {
 export const settings = sqliteTable("settings", {
   key: text("key").primaryKey(),
   value: text("value").notNull(),
+});
+
+export const auditLogs = sqliteTable("audit_logs", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  actor: text("actor").notNull().default("admin"),
+  action: text("action").notNull(),
+  targetType: text("target_type").notNull().default(""),
+  targetId: integer("target_id"),
+  detail: text("detail").notNull().default(""),
+  createdAt: integer("created_at", { mode: "timestamp" })
+    .notNull()
+    .default(sql`(unixepoch())`),
 });
 
 export type PostRow = typeof posts.$inferSelect;

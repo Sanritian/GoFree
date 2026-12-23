@@ -13,6 +13,7 @@ import { toast } from "@/components/toast";
 export type PendingItem = {
   id: number;
   title: string;
+  content: string;
   url: string;
   host: string;
   nickname: string | null;
@@ -21,6 +22,7 @@ export type PendingItem = {
   ip: string;
   categoryName: string;
   validityLabel: string;
+  dupReason?: string;
 };
 
 const REJECT_REASONS = ["链接不安全", "不是优惠", "重复", "信息不足"];
@@ -142,7 +144,7 @@ export function PendingTable({ items }: { items: PendingItem[] }) {
         </div>
       </div>
 
-      <div className="mt-3 overflow-x-auto border border-line-strong bg-surface">
+      <div className="mt-3 hidden overflow-x-auto border border-line-strong bg-surface md:block">
         <table className="w-full text-left text-[13px]">
           <thead className="border-b border-line bg-paper text-[12px] text-ink-3">
             <tr>
@@ -184,7 +186,14 @@ export function PendingTable({ items }: { items: PendingItem[] }) {
                     {s.createdAtLabel}
                   </td>
                   <td className="px-3 py-3">
-                    <p className="font-medium leading-[1.5]">{s.title}</p>
+                    <p className="font-medium leading-[1.5]">
+                      {s.title}
+                      {s.dupReason && (
+                        <span className="tag ml-1.5 border-warn/50 bg-warn-soft text-warn" title={s.dupReason}>
+                          疑似重复
+                        </span>
+                      )}
+                    </p>
                     <a
                       href={s.url}
                       target="_blank"
@@ -193,6 +202,17 @@ export function PendingTable({ items }: { items: PendingItem[] }) {
                     >
                       https://{s.host} ↗
                     </a>
+                    {s.dupReason && (
+                      <p className="mt-1 text-[12px] text-warn">{s.dupReason}</p>
+                    )}
+                    {s.content && (
+                      <details className="mt-1.5 text-[12px] text-ink-2">
+                        <summary className="cursor-pointer text-ink-3 hover:text-ink">
+                          查看补充说明
+                        </summary>
+                        <p className="mt-1 whitespace-pre-wrap leading-[1.6]">{s.content}</p>
+                      </details>
+                    )}
                   </td>
                   <td className="whitespace-nowrap px-3 py-3">
                     <span className="tag">{s.categoryName}</span>{" "}
@@ -244,6 +264,95 @@ export function PendingTable({ items }: { items: PendingItem[] }) {
             })}
           </tbody>
         </table>
+      </div>
+
+      {/* 移动端卡片 */}
+      <div className="mt-3 space-y-3 md:hidden">
+        {items.map((s, idx) => (
+          <article
+            key={s.id}
+            onClick={() => setSelected(idx)}
+            className={`border px-3 py-3 ${
+              idx === selected ? "border-brand/50 bg-brand-soft/70" : "border-line-strong bg-surface"
+            }`}
+          >
+            <div className="flex items-start gap-2">
+              <input
+                type="checkbox"
+                checked={checked.has(s.id)}
+                onChange={() => toggleOne(s.id)}
+                aria-label={`选择 ${s.title}`}
+                className="mt-1"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="text-[14px] font-medium leading-[1.5]">
+                  {s.title}
+                  {s.dupReason && (
+                    <span className="tag ml-1.5 border-warn/50 bg-warn-soft text-warn">疑似重复</span>
+                  )}
+                </p>
+                <a
+                  href={s.url}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  className="mt-0.5 inline-block font-mono text-[12px] text-brand"
+                >
+                  https://{s.host} ↗
+                </a>
+                {s.dupReason && <p className="mt-1 text-[12px] text-warn">{s.dupReason}</p>}
+                <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                  <span className="tag">{s.categoryName}</span>
+                  <span className="tag">{s.validityLabel}</span>
+                  <span className="text-[12px] tabular-nums text-ink-3">{s.createdAtLabel}</span>
+                </div>
+                {s.content && (
+                  <details className="mt-1.5 text-[12px] text-ink-2">
+                    <summary className="cursor-pointer text-ink-3">查看补充说明</summary>
+                    <p className="mt-1 whitespace-pre-wrap leading-[1.6]">{s.content}</p>
+                  </details>
+                )}
+                <p className="mt-1 text-[12px] text-ink-3">
+                  {s.nickname ?? "匿名网友"}
+                  {s.contact ? ` · ${s.contact}` : ""} · {s.ip}
+                </p>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={pending}
+                    onClick={() =>
+                      startTransition(async () => {
+                        await approveSubmission(s.id);
+                        toast("已通过");
+                      })
+                    }
+                    className="btn-primary h-8 px-3 text-[12px] disabled:opacity-50"
+                  >
+                    通过
+                  </button>
+                  <Link
+                    href={`/admin/submissions/${s.id}`}
+                    className="inline-flex h-8 items-center border border-ink/30 px-3 text-[12px]"
+                  >
+                    编辑后通过
+                  </Link>
+                  <button
+                    type="button"
+                    disabled={pending}
+                    onClick={() =>
+                      startTransition(async () => {
+                        await rejectSubmission(s.id, reason);
+                        toast(`已驳回（${reason}）`);
+                      })
+                    }
+                    className="h-8 border border-ink/30 px-3 text-[12px] disabled:opacity-50"
+                  >
+                    驳回
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        ))}
       </div>
     </div>
   );

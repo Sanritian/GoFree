@@ -51,7 +51,7 @@ async function AdminCategoriesContent() {
   return (
     <>
       <AdminNav active="categories" />
-      <main className="mx-auto max-w-4xl px-4 py-6">
+      <main className="mx-auto max-w-6xl px-4 py-6">
         <h1 className="font-serif text-[22px] font-bold">
           分类管理{" "}
           <span className="text-[14px] font-normal text-ink-3">共 {rows.length} 个</span>

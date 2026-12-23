@@ -10,6 +10,8 @@ export type AdminTab =
   | "categories"
   | "history"
   | "feedbacks"
+  | "stats"
+  | "logs"
   | "settings";
 
 const TABS: { key: AdminTab; href: string; label: string }[] = [
@@ -18,6 +20,8 @@ const TABS: { key: AdminTab; href: string; label: string }[] = [
   { key: "categories", href: "/admin/categories", label: "分类管理" },
   { key: "history", href: "/admin/history", label: "审核历史" },
   { key: "feedbacks", href: "/admin/feedbacks", label: "纠错反馈" },
+  { key: "stats", href: "/admin/stats", label: "数据统计" },
+  { key: "logs", href: "/admin/logs", label: "操作日志" },
   { key: "settings", href: "/admin/settings", label: "站点设置" },
 ];
 

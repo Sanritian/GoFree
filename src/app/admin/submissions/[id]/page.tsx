@@ -47,7 +47,7 @@ async function EditSubmissionContent({
   return (
     <>
       <AdminNav active="pending" />
-      <main className="mx-auto max-w-3xl px-4 py-6">
+      <main className="mx-auto max-w-6xl px-4 py-6">
         <Link href="/admin" className="text-[13px] text-ink-3 hover:text-ink">
           ← 返回待审队列
         </Link>
@@ -71,8 +71,11 @@ async function EditSubmissionContent({
               categoryId: sub.categoryId,
               validity: sub.validity,
               expiresAt: null,
+              publishedAt: null,
               isFeatured: false,
+              isDraft: false,
             }}
+            source="community"
             extra={
               <div className="border border-line bg-paper px-3 py-2.5 text-[12px] leading-[1.7] text-ink-2">
                 <p>提交人：{sub.nickname ?? "匿名网友"}</p>

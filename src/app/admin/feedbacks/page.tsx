@@ -51,7 +51,7 @@ async function AdminFeedbacksContent() {
   return (
     <>
       <AdminNav active="feedbacks" />
-      <main className="mx-auto max-w-5xl px-4 py-6">
+      <main className="mx-auto max-w-6xl px-4 py-6">
         <h1 className="font-serif text-[22px] font-bold">
           纠错反馈{" "}
           <span className="text-[14px] font-normal text-ink-3">待处理 {pendingCount} 条</span>

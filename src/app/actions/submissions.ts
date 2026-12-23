@@ -7,18 +7,7 @@ import { posts, submissions } from "@/db/schema";
 import { validateSubmission } from "@/lib/submissions";
 import { rateLimit } from "@/lib/rate-limit";
 import { notifyNewSubmission } from "@/lib/notify";
-
-/** 去掉尾部斜杠、统一小写 host，用于同链接去重 */
-function normalizeUrl(raw: string): string {
-  try {
-    const u = new URL(raw);
-    u.hash = "";
-    const path = u.pathname.replace(/\/+$/, "");
-    return `${u.protocol}//${u.host.toLowerCase()}${path}${u.search}`;
-  } catch {
-    return raw.trim();
-  }
-}
+import { normalizeUrl } from "@/lib/normalize";
 
 export type CreateSubmissionResult = { ok: boolean; error?: string; id?: number };
 

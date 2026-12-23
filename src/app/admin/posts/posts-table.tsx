@@ -1,0 +1,343 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import Link from "next/link";
+import {
+  batchDeletePosts,
+  batchPublishPosts,
+  batchSetPostCategory,
+  batchSetPostDisabled,
+  batchSetPostEnded,
+  deletePost,
+  publishPostNow,
+  purgePost,
+  restorePost,
+  setPostDisabled,
+  setPostEnded,
+} from "@/app/actions/admin";
+import { toast } from "@/components/toast";
+
+export type PostRowView = {
+  id: number;
+  title: string;
+  source: "official" | "community";
+  validity: "timed" | "longterm" | "oneshot";
+  isFeatured: boolean;
+  isDisabled: boolean;
+  isDraft: boolean;
+  deleted: boolean;
+  scheduled: boolean;
+  publishedAtLabel: string;
+  isExpired: boolean;
+  categoryId: number;
+  categoryName: string;
+};
+
+const VALIDITY_LABEL: Record<string, string> = {
+  timed: "限时",
+  longterm: "长期",
+  oneshot: "一次性",
+};
+
+function statusOf(p: PostRowView): { label: string; cls: string } {
+  if (p.deleted) return { label: "回收站", cls: "text-dead" };
+  if (p.isDraft) return { label: "草稿", cls: "text-ink-3" };
+  if (p.scheduled) return { label: "定时上线", cls: "text-warn" };
+  if (p.isDisabled) return { label: "已下线", cls: "text-dead" };
+  if (p.isExpired) return { label: "已失效", cls: "text-dead" };
+  return { label: "展示中", cls: "text-ok" };
+}
+
+const BTN = "h-8 border border-ink/30 px-2.5 text-[12px] transition-colors hover:border-ink disabled:cursor-not-allowed disabled:opacity-50";
+const BTN_DANGER = "h-8 border border-brand/40 px-2.5 text-[12px] text-brand-dark transition-colors hover:border-brand disabled:cursor-not-allowed disabled:opacity-50";
+
+export function PostsTable({
+  rows,
+  categories,
+  view,
+}: {
+  rows: PostRowView[];
+  categories: { id: number; name: string }[];
+  view: string;
+}) {
+  const [checked, setChecked] = useState<Set<number>>(new Set());
+  const [batchCat, setBatchCat] = useState<string>("");
+  const [pending, startTransition] = useTransition();
+
+  const ids = rows.map((r) => r.id);
+  const checkedIds = [...checked].filter((id) => ids.includes(id));
+  const allChecked = rows.length > 0 && checkedIds.length === rows.length;
+  const inTrash = view === "trash";
+
+  const toggleAll = () => setChecked(allChecked ? new Set() : new Set(ids));
+  const toggleOne = (id: number) =>
+    setChecked((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  const run = (fn: () => Promise<void>, message: string, after?: () => void) => {
+    startTransition(async () => {
+      try {
+        await fn();
+        toast(message);
+        after?.();
+      } catch (err) {
+        if (err && typeof err === "object" && "digest" in err) throw err;
+        toast("操作失败，请重试");
+      }
+    });
+  };
+
+  const batch = (fn: (list: number[]) => Promise<void>, message: string) => {
+    if (checkedIds.length === 0) return;
+    run(() => fn(checkedIds), message, () => setChecked(new Set()));
+  };
+
+  const rowActions = (p: PostRowView) => (
+    <div className="flex flex-wrap items-center gap-2">
+      {inTrash ? (
+        <>
+          <button
+            type="button"
+            disabled={pending}
+            className={BTN}
+            onClick={() => run(() => restorePost(p.id), "已恢复")}
+          >
+            恢复
+          </button>
+          <button
+            type="button"
+            disabled={pending}
+            className={BTN_DANGER}
+            onClick={() => {
+              if (window.confirm(`彻底删除「${p.title}」？此操作不可恢复。`)) {
+                run(() => purgePost(p.id), "已彻底删除");
+              }
+            }}
+          >
+            彻底删除
+          </button>
+        </>
+      ) : (
+        <>
+          <Link href={`/admin/posts/${p.id}`} className={`${BTN} inline-flex items-center`}>
+            编辑
+          </Link>
+          {(p.isDraft || p.scheduled) && (
+            <button
+              type="button"
+              disabled={pending}
+              className={BTN}
+              onClick={() => run(() => publishPostNow(p.id), "已立即上线")}
+            >
+              立即上线
+            </button>
+          )}
+          {p.validity !== "timed" && (
+            <button
+              type="button"
+              disabled={pending}
+              className={BTN}
+              onClick={() =>
+                run(
+                  () => setPostEnded(p.id, !p.isExpired),
+                  p.isExpired ? "已恢复有效" : "已标记失效",
+                )
+              }
+            >
+              {p.isExpired ? "恢复有效" : "标记失效"}
+            </button>
+          )}
+          <button
+            type="button"
+            disabled={pending}
+            className={BTN}
+            onClick={() =>
+              run(
+                () => setPostDisabled(p.id, !p.isDisabled),
+                p.isDisabled ? "已恢复上线" : "已下线",
+              )
+            }
+          >
+            {p.isDisabled ? "恢复上线" : "下线"}
+          </button>
+          <button
+            type="button"
+            disabled={pending}
+            className={BTN_DANGER}
+            onClick={() => {
+              if (window.confirm(`确定删除「${p.title}」？将移入回收站，可恢复。`)) {
+                run(() => deletePost(p.id), "已移入回收站");
+              }
+            }}
+          >
+            删除
+          </button>
+        </>
+      )}
+    </div>
+  );
+
+  return (
+    <div>
+      {/* 批量操作栏 */}
+      <div className="mt-4 flex flex-wrap items-center gap-2 border border-line bg-surface px-3 py-2 text-[12px]">
+        <span className="text-ink-3">已选 {checkedIds.length} 条</span>
+        {inTrash ? (
+          <span className="text-ink-3">回收站中的线报可单条恢复或彻底删除</span>
+        ) : (
+          <>
+            <button type="button" disabled={checkedIds.length === 0 || pending} className="btn-primary h-8 px-3 text-[12px]" onClick={() => batch(batchPublishPosts, "已批量上线")}>
+              批量上线
+            </button>
+            <button type="button" disabled={checkedIds.length === 0 || pending} className={BTN} onClick={() => batch((l) => batchSetPostDisabled(l, true), "已批量下线")}>
+              批量下线
+            </button>
+            <button type="button" disabled={checkedIds.length === 0 || pending} className={BTN} onClick={() => batch((l) => batchSetPostDisabled(l, false), "已批量恢复上线")}>
+              批量恢复上线
+            </button>
+            <button type="button" disabled={checkedIds.length === 0 || pending} className={BTN} onClick={() => batch((l) => batchSetPostEnded(l, true), "已批量标记失效")}>
+              批量标记失效
+            </button>
+            <button type="button" disabled={checkedIds.length === 0 || pending} className={BTN} onClick={() => batch((l) => batchSetPostEnded(l, false), "已批量恢复有效")}>
+              批量恢复有效
+            </button>
+            <span className="mx-1 inline-flex items-center gap-1">
+              <select
+                value={batchCat}
+                onChange={(e) => setBatchCat(e.target.value)}
+                aria-label="批量修改分类"
+                className="h-8 rounded-[2px] border border-line-strong bg-surface px-1.5 text-[12px]"
+              >
+                <option value="">改分类…</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                disabled={checkedIds.length === 0 || !batchCat || pending}
+                className={BTN}
+                onClick={() => batch((l) => batchSetPostCategory(l, Number(batchCat)), "已批量修改分类")}
+              >
+                应用
+              </button>
+            </span>
+            <button
+              type="button"
+              disabled={checkedIds.length === 0 || pending}
+              className={BTN_DANGER}
+              onClick={() => {
+                if (window.confirm(`确定把选中的 ${checkedIds.length} 条移入回收站？`)) {
+                  batch(batchDeletePosts, "已批量移入回收站");
+                }
+              }}
+            >
+              批量删除
+            </button>
+          </>
+        )}
+        {pending && <span className="text-brand">处理中…</span>}
+      </div>
+
+      {rows.length === 0 ? (
+        <p className="mt-4 border border-dashed border-ink/25 px-4 py-10 text-center text-[13px] text-ink-3">
+          这个筛选下没有线报。
+        </p>
+      ) : (
+        <>
+          {/* 桌面表格 */}
+          <div className="mt-3 hidden overflow-x-auto border border-line-strong bg-surface md:block">
+            <table className="w-full text-left text-[13px]">
+              <thead className="border-b border-line bg-paper text-[12px] text-ink-3">
+                <tr>
+                  <th className="w-8 px-3 py-2.5">
+                    <input type="checkbox" checked={allChecked} onChange={toggleAll} aria-label="全选" />
+                  </th>
+                  <th className="px-3 py-2.5 font-medium">上线时间</th>
+                  <th className="px-3 py-2.5 font-medium">标题</th>
+                  <th className="px-3 py-2.5 font-medium">分类 / 类型</th>
+                  <th className="px-3 py-2.5 font-medium">状态</th>
+                  <th className="px-3 py-2.5 font-medium">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((p) => {
+                  const st = statusOf(p);
+                  return (
+                    <tr key={p.id} className="border-b border-line align-top last:border-b-0">
+                      <td className="px-3 py-3">
+                        <input
+                          type="checkbox"
+                          checked={checked.has(p.id)}
+                          onChange={() => toggleOne(p.id)}
+                          aria-label={`选择 ${p.title}`}
+                        />
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-3 text-[12px] tabular-nums text-ink-3">
+                        {p.publishedAtLabel}
+                      </td>
+                      <td className="px-3 py-3">
+                        <p className="font-medium leading-[1.5]">{p.title}</p>
+                        <p className="mt-0.5 text-[12px] text-ink-3">
+                          {p.source === "official" ? "官方" : "网友提交"}
+                          {p.isFeatured ? " · 精选" : ""}
+                        </p>
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-3">
+                        <span className="tag">{p.categoryName}</span>{" "}
+                        <span className="tag">{VALIDITY_LABEL[p.validity] ?? "限时"}</span>
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-3 text-[12px]">
+                        <span className={`status ${st.cls}`}>{st.label}</span>
+                      </td>
+                      <td className="px-3 py-3">{rowActions(p)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {/* 移动端卡片 */}
+          <div className="mt-3 space-y-3 md:hidden">
+            {rows.map((p) => {
+              const st = statusOf(p);
+              return (
+                <article key={p.id} className="border border-line-strong bg-surface px-3 py-3">
+                  <div className="flex items-start gap-2">
+                    <input
+                      type="checkbox"
+                      checked={checked.has(p.id)}
+                      onChange={() => toggleOne(p.id)}
+                      aria-label={`选择 ${p.title}`}
+                      className="mt-1"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[14px] font-medium leading-[1.5]">{p.title}</p>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                        <span className="tag">{p.categoryName}</span>
+                        <span className="tag">{VALIDITY_LABEL[p.validity] ?? "限时"}</span>
+                        <span className={`status text-[12px] ${st.cls}`}>{st.label}</span>
+                      </div>
+                      <p className="mt-1 text-[12px] tabular-nums text-ink-3">
+                        {p.publishedAtLabel} · {p.source === "official" ? "官方" : "网友提交"}
+                        {p.isFeatured ? " · 精选" : ""}
+                      </p>
+                      <div className="mt-2">{rowActions(p)}</div>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

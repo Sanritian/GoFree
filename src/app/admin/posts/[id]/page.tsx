@@ -43,7 +43,7 @@ async function EditPostContent({ params }: { params: Promise<{ id: string }> }) 
   return (
     <>
       <AdminNav active="posts" />
-      <main className="mx-auto max-w-3xl px-4 py-6">
+      <main className="mx-auto max-w-6xl px-4 py-6">
         <Link href="/admin/posts" className="text-[13px] text-ink-3 hover:text-ink">
           ← 返回线报管理
         </Link>
@@ -62,7 +62,9 @@ async function EditPostContent({ params }: { params: Promise<{ id: string }> }) 
               categoryId: post.categoryId,
               validity: post.validity,
               expiresAt: post.expiresAt,
+              publishedAt: post.publishedAt,
               isFeatured: post.isFeatured,
+              isDraft: post.isDraft,
             }}
           />
         </div>
