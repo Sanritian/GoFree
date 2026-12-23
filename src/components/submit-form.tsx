@@ -232,7 +232,7 @@ function SubmitFormInner({
                 id="vendor"
                 name="vendor"
                 maxLength={40}
-                placeholder="如 OpenAI、DeepSeek、Namecheap"
+                placeholder="如 招商银行、淘宝、OpenAI"
                 className="field mt-1.5"
               />
             </div>
@@ -257,7 +257,7 @@ function SubmitFormInner({
               id="value"
               name="value"
               maxLength={60}
-              placeholder="如：$5 API 赠金 / 100 万 tokens"
+              placeholder="如：满 100 减 5 / $5 赠金 / 100 万 tokens"
               className="field mt-1.5"
             />
           </div>

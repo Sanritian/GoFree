@@ -234,7 +234,7 @@ export function PostForm({
         </div>
         <details className="border border-line-strong bg-paper px-4 py-3" open={Boolean(defaults.vendor || defaults.offerType || defaults.value)}>
           <summary className="cursor-pointer text-[14px] font-medium">
-            AI / 域名羊毛信息 <span className="font-normal text-ink-3">（选填）</span>
+            更多信息 <span className="font-normal text-ink-3">（选填，通用）</span>
           </summary>
           <div className="mt-4 space-y-5">
             <div className="grid gap-5 sm:grid-cols-3">
@@ -247,7 +247,7 @@ export function PostForm({
                   name="vendor"
                   maxLength={40}
                   defaultValue={defaults.vendor ?? ""}
-                  placeholder="如 OpenAI、Namecheap"
+                  placeholder="如 招商银行、淘宝、OpenAI"
                   className="field mt-1.5"
                 />
               </div>
@@ -270,7 +270,7 @@ export function PostForm({
                 <label htmlFor="value" className="block text-[13px] font-medium">
                   额度 / 价值
                 </label>
-                <input id="value" name="value" maxLength={60} defaultValue={defaults.value ?? ""} placeholder="如：$5 API 赠金" className="field mt-1.5" />
+                <input id="value" name="value" maxLength={60} defaultValue={defaults.value ?? ""} placeholder="如：满 100 减 5、$5 赠金" className="field mt-1.5" />
               </div>
               <div>
                 <label htmlFor="code" className="block text-[13px] font-medium">
@@ -296,7 +296,7 @@ export function PostForm({
               <label htmlFor="tags" className="block text-[13px] font-medium">
                 标签 <span className="font-normal text-ink-3">（逗号分隔）</span>
               </label>
-              <input id="tags" name="tags" maxLength={100} defaultValue={defaults.tags ?? ""} placeholder="免费额度,API,学生" className="field mt-1.5" />
+              <input id="tags" name="tags" maxLength={100} defaultValue={defaults.tags ?? ""} placeholder="如：学生,限时,需绑卡" className="field mt-1.5" />
             </div>
             <label className="flex items-center gap-2 text-[13px]">
               <input type="checkbox" name="hasReferral" defaultChecked={defaults.hasReferral} />

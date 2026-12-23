@@ -9,7 +9,7 @@ export function MaintenanceScreen({ message }: { message: string }) {
       <p className="mt-4 text-[14px] leading-[1.8] text-ink-2">
         {message || "本站正在维护，稍后恢复访问。"}
       </p>
-      <p className="mt-6 text-[12px] text-ink-3">维护期间后台不受影响，管理员可正常登录处理。</p>
+      <p className="mt-6 text-[12px] text-ink-3">给你带来不便，敬请谅解。</p>
     </main>
   );
 }

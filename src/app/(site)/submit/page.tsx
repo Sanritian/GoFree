@@ -51,7 +51,7 @@ async function SubmitContent() {
           </li>
           <li className="flex gap-2">
             <span className="shrink-0 text-brand">—</span>
-            <span>付费推广、邀请码返利，或与优惠无关的内容</span>
+            <span>付费推广、与优惠无关的内容（含邀请码的链接请在说明里注明）</span>
           </li>
         </ul>
       </section>

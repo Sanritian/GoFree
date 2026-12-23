@@ -167,7 +167,7 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
             </li>
           </ol>
           <p className="mt-3 text-[12px] text-ink-3">
-            不收录：要先付费或拉人头的「优惠」、来源不明的 App、付费推广位。
+            不收录：要先付费或拉人头的「优惠」、来源不明的 App、付费推广软文。
           </p>
         </section>
       </div>
@@ -206,7 +206,7 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
               </li>
               <li className="flex gap-2">
                 <span className="shrink-0 text-brand">—</span>
-                <span>付费推广位——本站没有这个功能</span>
+                <span>付费推广软文，以及与优惠无关的内容</span>
               </li>
             </ul>
           </section>
