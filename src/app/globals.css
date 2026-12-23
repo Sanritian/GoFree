@@ -99,7 +99,7 @@ body {
     @apply block text-[15px] font-medium leading-[1.4] text-ink transition-colors group-hover:text-brand-dark sm:text-[16px];
   }
   .item-time {
-    @apply w-10 shrink-0 pt-[23px] text-right font-mono text-[13px] leading-none tabular-nums text-ink-3 transition-colors group-hover:text-ink sm:w-12;
+    @apply w-11 shrink-0 pt-[22px] text-right font-mono text-[14px] font-medium leading-none tabular-nums text-ink-2 transition-colors group-hover:text-ink sm:w-14;
   }
   .field {
     @apply w-full rounded-[2px] border border-line-strong bg-surface px-3 py-2 text-[14px] text-ink outline-none transition-colors placeholder:text-ink-4 focus:border-ink;
