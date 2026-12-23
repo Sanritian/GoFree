@@ -17,7 +17,7 @@ export default function EditSubmissionPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense fallback={<p className="p-6 text-sm text-neutral-500">加载中…</p>}>
+    <Suspense fallback={<p className="p-6 text-[13px] text-ink-3">加载中…</p>}>
       <EditSubmissionContent params={params} />
     </Suspense>
   );
@@ -47,34 +47,36 @@ async function EditSubmissionContent({
     <>
       <AdminNav active="pending" />
       <main className="mx-auto max-w-3xl px-4 py-6">
-        <Link href="/admin" className="text-sm text-neutral-500 hover:text-neutral-900">
+        <Link href="/admin" className="text-[13px] text-ink-3 hover:text-ink">
           ← 返回待审队列
         </Link>
-        <h1 className="mt-2 text-lg font-bold">编辑后通过</h1>
+        <h1 className="mt-2 font-serif text-[22px] font-bold">编辑后通过</h1>
         {sub.status !== "pending" && (
-          <p className="mt-2 text-sm text-amber-700">
+          <p className="mt-2 border border-warn/30 bg-warn-soft px-3 py-2 text-[13px] text-warn">
             这条提交已被处理（状态：{sub.status}），保存不会生效。
           </p>
         )}
-        <div className="mt-4">
+        <div className="mt-5 border border-line-strong bg-surface px-4 py-5 sm:px-6">
           <PostForm
             categories={categories}
             action={action}
             submitLabel="保存并发布"
+            cancelHref="/admin"
             defaults={{
               title: sub.title,
               summary: "",
               content: sub.content,
               url: sub.url,
               categoryId: sub.categoryId,
+              validity: sub.validity,
               expiresAt: null,
               isFeatured: false,
             }}
             extra={
-              <div className="rounded border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs text-neutral-600">
+              <div className="border border-line bg-paper px-3 py-2.5 text-[12px] leading-[1.7] text-ink-2">
                 <p>提交人：{sub.nickname ?? "匿名网友"}</p>
                 {sub.contact && <p>联系方式：{sub.contact}</p>}
-                <p>IP：{sub.ip}</p>
+                <p className="font-mono text-ink-3">IP：{sub.ip}</p>
               </div>
             }
           />

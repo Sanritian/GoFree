@@ -20,12 +20,18 @@ export const posts = sqliteTable("posts", {
   source: text("source", { enum: ["official", "community"] })
     .notNull()
     .default("official"),
+  /** 有效期类型：timed 限时（按 expiresAt 到期）/ longterm 长期有效 / oneshot 一次性（手动标记失效） */
+  validity: text("validity", { enum: ["timed", "longterm", "oneshot"] })
+    .notNull()
+    .default("timed"),
   isFeatured: integer("is_featured", { mode: "boolean" }).notNull().default(false),
   isDisabled: integer("is_disabled", { mode: "boolean" }).notNull().default(false),
   publishedAt: integer("published_at", { mode: "timestamp" })
     .notNull()
     .default(sql`(unixepoch())`),
   expiresAt: integer("expires_at", { mode: "timestamp" }),
+  /** 手动标记失效的时间（一次性/长期线报结束时使用），保留存档 */
+  endedAt: integer("ended_at", { mode: "timestamp" }),
   createdAt: integer("created_at", { mode: "timestamp" })
     .notNull()
     .default(sql`(unixepoch())`),
@@ -46,6 +52,9 @@ export const submissions = sqliteTable("submissions", {
   contact: text("contact"),
   ip: text("ip").notNull().default(""),
   userAgent: text("user_agent").notNull().default(""),
+  validity: text("validity", { enum: ["timed", "longterm", "oneshot"] })
+    .notNull()
+    .default("timed"),
   status: text("status", { enum: ["pending", "approved", "rejected"] })
     .notNull()
     .default("pending"),

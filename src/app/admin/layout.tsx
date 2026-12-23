@@ -1,9 +1,9 @@
 export const metadata = { title: "审核后台" };
 
-/** 后台：白底灰线系统 UI，不做品牌化处理 */
+/** 后台：沿用前台纸媒风 token，布局更紧凑 */
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-white font-sans text-neutral-900">
+    <div className="min-h-screen bg-paper font-sans text-ink">
       {children}
     </div>
   );

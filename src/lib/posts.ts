@@ -1,7 +1,7 @@
 import { and, desc, eq, gt, isNull, lte, or } from "drizzle-orm";
 import { db } from "@/db";
 import { categories, posts } from "@/db/schema";
-import type { PostSource, PostWithCategory } from "./types";
+import type { PostSource, PostValidity, PostWithCategory } from "./types";
 
 const baseColumns = {
   id: posts.id,
@@ -13,9 +13,11 @@ const baseColumns = {
   categorySlug: categories.slug,
   categoryName: categories.name,
   source: posts.source,
+  validity: posts.validity,
   isFeatured: posts.isFeatured,
   publishedAt: posts.publishedAt,
   expiresAt: posts.expiresAt,
+  endedAt: posts.endedAt,
 };
 
 type Row = {
@@ -28,16 +30,26 @@ type Row = {
   categorySlug: string;
   categoryName: string;
   source: PostSource;
+  validity: PostValidity;
   isFeatured: boolean;
   publishedAt: Date;
   expiresAt: Date | null;
+  endedAt: Date | null;
 };
 
 function toPost(row: Row, now: Date): PostWithCategory {
+  const expiredByTime =
+    row.validity === "timed" &&
+    row.expiresAt !== null &&
+    row.expiresAt.getTime() <= now.getTime();
   return {
     ...row,
     source: row.source === "community" ? "community" : "official",
-    isExpired: row.expiresAt !== null && row.expiresAt.getTime() <= now.getTime(),
+    validity:
+      row.validity === "longterm" || row.validity === "oneshot"
+        ? row.validity
+        : "timed",
+    isExpired: row.endedAt !== null || expiredByTime,
   };
 }
 
@@ -52,7 +64,15 @@ export async function getPublishedPosts(opts?: {
     conditions.push(eq(categories.slug, opts.categorySlug));
   }
   if (!opts?.includeExpired) {
-    conditions.push(or(isNull(posts.expiresAt), gt(posts.expiresAt, now))!);
+    conditions.push(isNull(posts.endedAt));
+    conditions.push(
+      or(
+        isNull(posts.expiresAt),
+        eq(posts.validity, "longterm"),
+        eq(posts.validity, "oneshot"),
+        gt(posts.expiresAt, now),
+      )!,
+    );
   }
 
   const rows = await db

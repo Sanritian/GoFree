@@ -20,6 +20,48 @@ export function VerifiedMark() {
   );
 }
 
+/** 状态行：限时→倒计时；长期→长期有效；一次性→领完即止；失效→已失效 */
+export function PostStatus({
+  post,
+  precision,
+  showEndLabel = false,
+}: {
+  post: PostView;
+  precision: "minute" | "second";
+  showEndLabel?: boolean;
+}) {
+  if (post.isExpired) {
+    return (
+      <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="status text-dead">已失效</span>
+        {post.validity === "timed" && post.endLabel ? (
+          <span className="text-ink-3">{post.endLabel}</span>
+        ) : null}
+      </span>
+    );
+  }
+  if (post.validity === "longterm") {
+    return <span className="status text-ok">长期有效</span>;
+  }
+  if (post.validity === "oneshot") {
+    return <span className="status text-ok">一次性 · 领完即止</span>;
+  }
+  if (post.expiresAt) {
+    return (
+      <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
+        <Countdown
+          expiresAtMs={post.expiresAt.getTime()}
+          initialRemainingMs={post.remainingMs}
+          precision={precision}
+          expiredLabel={post.endLabel}
+        />
+        {showEndLabel && <span className="text-ink-2">{post.endLabel}</span>}
+      </span>
+    );
+  }
+  return <span className="status text-ok">进行中</span>;
+}
+
 /** 时间线列表项：左时间列 + 标签行 + 标题 + 状态行 + 右箭头（移动端隐藏） */
 export function PostItem({ post }: { post: PostView }) {
   const expired = post.isExpired;
@@ -49,16 +91,7 @@ export function PostItem({ post }: { post: PostView }) {
           </Link>
         </h3>
         <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-ink-3">
-          {post.expiresAt ? (
-            <Countdown
-              expiresAtMs={post.expiresAt.getTime()}
-              initialRemainingMs={post.remainingMs}
-              precision="minute"
-              expiredLabel={post.endLabel}
-            />
-          ) : (
-            <span className="status text-ok">进行中</span>
-          )}
+          <PostStatus post={post} precision="minute" />
         </div>
       </div>
       <ChevronIcon

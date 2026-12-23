@@ -1,4 +1,5 @@
 export type PostSource = "official" | "community";
+export type PostValidity = "timed" | "longterm" | "oneshot";
 
 export type PostWithCategory = {
   id: number;
@@ -10,10 +11,13 @@ export type PostWithCategory = {
   categorySlug: string;
   categoryName: string;
   source: PostSource;
+  validity: PostValidity;
   isFeatured: boolean;
   publishedAt: Date;
   expiresAt: Date | null;
-  /** expiresAt < now */
+  /** 手动标记失效时间（一次性/长期线报） */
+  endedAt: Date | null;
+  /** 已手动标记失效，或限时线报已过 expiresAt */
   isExpired: boolean;
 };
 

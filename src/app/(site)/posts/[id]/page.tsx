@@ -4,8 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { getPostById, getPublishedPosts } from "@/lib/posts";
 import { toPostView } from "@/components/post-view";
-import { Countdown } from "@/components/countdown";
-import { SourceTag, VerifiedMark } from "@/components/post-item";
+import { PostStatus, SourceTag, VerifiedMark } from "@/components/post-item";
 import { ExternalIcon } from "@/components/icons";
 import { formatTime } from "@/components/format";
 
@@ -94,18 +93,12 @@ async function PostContent({ params }: { params: Params }) {
             : "border-ok/20 bg-ok-soft"
         }`}
       >
-        {post.expiresAt ? (
-          <>
-            <Countdown
-              expiresAtMs={post.expiresAt.getTime()}
-              initialRemainingMs={view.remainingMs}
-              precision="second"
-              expiredLabel={view.endLabel}
-            />
-            {!expired && <span className="text-ink-2">{view.endLabel}</span>}
-          </>
-        ) : (
-          <span className="status text-ok">进行中</span>
+        <PostStatus post={view} precision="second" showEndLabel />
+        {post.validity === "longterm" && !expired && (
+          <span className="text-ink-2">长期活动，结束时会标注失效</span>
+        )}
+        {post.validity === "oneshot" && !expired && (
+          <span className="text-ink-2">名额有限，领完即止</span>
         )}
       </div>
 

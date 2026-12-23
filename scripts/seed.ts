@@ -105,8 +105,9 @@ async function main() {
       url: "https://example.com/mcd-memberday",
       categoryId: id("food"),
       source: "official",
+      validity: "oneshot",
       publishedAt: at(-4 * HOUR),
-      expiresAt: at(13 * HOUR),
+      expiresAt: null,
     },
     {
       title: "拼多多「百亿补贴」iPhone 17 Pro 12 期免息，到手 7199 元起",
@@ -125,8 +126,10 @@ async function main() {
       url: "https://example.com/wzry-daily",
       categoryId: id("game"),
       source: "community",
+      validity: "oneshot",
       publishedAt: at(-26 * HOUR),
-      expiresAt: at(-20 * HOUR),
+      expiresAt: null,
+      endedAt: at(-20 * HOUR),
     },
     {
       title: "12306 会员积分兑换：10000 积分起兑 20 元购票优惠券，每月限量",
@@ -135,8 +138,9 @@ async function main() {
       url: "https://example.com/12306-points",
       categoryId: id("travel"),
       source: "official",
+      validity: "longterm",
       publishedAt: at(-26 * HOUR),
-      expiresAt: at(3 * DAY),
+      expiresAt: null,
     },
     {
       title: "网易云音乐「黑胶 VIP」7 天体验卡，限新用户，活动页领取",
@@ -144,9 +148,10 @@ async function main() {
       url: "https://example.com/netease-vip",
       categoryId: id("other"),
       source: "official",
+      validity: "oneshot",
       isDisabled: true,
       publishedAt: at(-28 * HOUR),
-      expiresAt: at(2 * DAY),
+      expiresAt: null,
     },
   ]);
 

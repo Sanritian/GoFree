@@ -11,7 +11,7 @@ export function LoginForm() {
   return (
     <form action={formAction} className="space-y-4">
       <div>
-        <label htmlFor="username" className="block text-sm font-medium">
+        <label htmlFor="username" className="block text-[13px] font-medium">
           用户名
         </label>
         <input
@@ -19,11 +19,11 @@ export function LoginForm() {
           name="username"
           required
           autoComplete="username"
-          className="mt-1 w-full rounded border border-neutral-300 px-3 py-2 text-sm"
+          className="field mt-1.5"
         />
       </div>
       <div>
-        <label htmlFor="password" className="block text-sm font-medium">
+        <label htmlFor="password" className="block text-[13px] font-medium">
           密码
         </label>
         <input
@@ -32,18 +32,18 @@ export function LoginForm() {
           type="password"
           required
           autoComplete="current-password"
-          className="mt-1 w-full rounded border border-neutral-300 px-3 py-2 text-sm"
+          className="field mt-1.5"
         />
       </div>
       {state?.error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="border border-brand/30 bg-brand-soft px-3 py-2 text-[13px] text-brand-dark">
           {state.error}
         </p>
       )}
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded bg-neutral-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+        className="btn-primary h-10 w-full text-[14px] disabled:opacity-60"
       >
         {pending ? "登录中…" : "登录"}
       </button>

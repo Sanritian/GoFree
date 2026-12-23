@@ -27,6 +27,7 @@ function SubmitFormInner({
         url: String(formData.get("url") ?? "").trim(),
         title: String(formData.get("title") ?? "").trim(),
         categorySlug: String(formData.get("categorySlug") ?? ""),
+        validity: String(formData.get("validity") ?? "timed"),
         content: String(formData.get("content") ?? "").trim(),
         nickname: String(formData.get("nickname") ?? "").trim(),
         contact: String(formData.get("contact") ?? "").trim(),
@@ -116,6 +117,25 @@ function SubmitFormInner({
             </option>
           ))}
         </select>
+      </div>
+
+      <div>
+        <label htmlFor="validity" className="block text-[14px] font-medium">
+          活动类型
+        </label>
+        <select
+          id="validity"
+          name="validity"
+          defaultValue="timed"
+          className="field mt-1.5"
+        >
+          <option value="timed">限时活动（有截止时间）</option>
+          <option value="longterm">长期有效（没有固定截止时间）</option>
+          <option value="oneshot">一次性（领完即止，没有固定截止时间）</option>
+        </select>
+        <p className="mt-1 text-[12px] text-ink-3">
+          截止时间可在补充说明里写明，审核时会一并核对
+        </p>
       </div>
 
       <div>

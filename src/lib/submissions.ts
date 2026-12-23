@@ -3,6 +3,8 @@ import { db } from "@/db";
 import { categories } from "@/db/schema";
 import { isBlockedUrl } from "./blocklist";
 
+export type SubmissionValidity = "timed" | "longterm" | "oneshot";
+
 export type CreateSubmissionInput = {
   title: string;
   content: string;
@@ -10,10 +12,17 @@ export type CreateSubmissionInput = {
   categorySlug: string;
   nickname?: string;
   contact?: string;
+  validity?: SubmissionValidity;
 };
 
 export type ValidationResult =
-  | { ok: true; data: CreateSubmissionInput & { categoryId: number } }
+  | {
+      ok: true;
+      data: CreateSubmissionInput & {
+        categoryId: number;
+        validity: SubmissionValidity;
+      };
+    }
   | { ok: false; error: string };
 
 function str(v: unknown): string {
@@ -31,6 +40,9 @@ export async function validateSubmission(input: unknown): Promise<ValidationResu
   const categorySlug = str(raw.categorySlug);
   const nickname = str(raw.nickname);
   const contact = str(raw.contact);
+  const rawValidity = str(raw.validity);
+  const validity: SubmissionValidity =
+    rawValidity === "longterm" || rawValidity === "oneshot" ? rawValidity : "timed";
 
   if (title.length < 1 || title.length > 80) {
     return { ok: false, error: "标题需为 1–80 个字" };
@@ -79,6 +91,7 @@ export async function validateSubmission(input: unknown): Promise<ValidationResu
       categorySlug,
       nickname: nickname || undefined,
       contact: contact || undefined,
+      validity,
       categoryId: cat[0].id,
     },
   };

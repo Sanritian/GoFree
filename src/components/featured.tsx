@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { Countdown } from "./countdown";
-import { SourceTag, VerifiedMark } from "./post-item";
+import { PostStatus, SourceTag, VerifiedMark } from "./post-item";
 import type { PostView } from "./post-view";
 
 /** 编辑精选：最多 2 条，左红竖线 + 浅红底，右上角「人工核验」印章（全站仅此处） */
@@ -55,20 +54,9 @@ export function FeaturedSection({ posts }: { posts: PostView[] }) {
             </p>
           )}
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px]">
-            {post.expiresAt ? (
-              <>
-                <Countdown
-                  expiresAtMs={post.expiresAt.getTime()}
-                  initialRemainingMs={post.remainingMs}
-                  precision="minute"
-                  expiredLabel={post.endLabel}
-                />
-                {!post.isExpired && (
-                  <span className="text-ink-3">{post.endLabel}</span>
-                )}
-              </>
-            ) : (
-              <span className="status text-ok">进行中</span>
+            <PostStatus post={post} precision="minute" />
+            {!post.isExpired && post.validity === "timed" && post.endLabel && (
+              <span className="text-ink-3">{post.endLabel}</span>
             )}
             <span className="ml-auto font-medium text-brand">查看详情 →</span>
           </div>

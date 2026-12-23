@@ -17,7 +17,7 @@ export default function EditPostPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense fallback={<p className="p-6 text-sm text-neutral-500">加载中…</p>}>
+    <Suspense fallback={<p className="p-6 text-[13px] text-ink-3">加载中…</p>}>
       <EditPostContent params={params} />
     </Suspense>
   );
@@ -43,21 +43,23 @@ async function EditPostContent({ params }: { params: Promise<{ id: string }> }) 
     <>
       <AdminNav active="posts" />
       <main className="mx-auto max-w-3xl px-4 py-6">
-        <Link href="/admin/posts" className="text-sm text-neutral-500 hover:text-neutral-900">
-          ← 返回已发布列表
+        <Link href="/admin/posts" className="text-[13px] text-ink-3 hover:text-ink">
+          ← 返回线报管理
         </Link>
-        <h1 className="mt-2 text-lg font-bold">编辑线报</h1>
-        <div className="mt-4">
+        <h1 className="mt-2 font-serif text-[22px] font-bold">编辑线报</h1>
+        <div className="mt-5 border border-line-strong bg-surface px-4 py-5 sm:px-6">
           <PostForm
             categories={categories}
             action={action}
             submitLabel="保存修改"
+            cancelHref="/admin/posts"
             defaults={{
               title: post.title,
               summary: post.summary ?? "",
               content: post.content,
               url: post.url,
               categoryId: post.categoryId,
+              validity: post.validity,
               expiresAt: post.expiresAt,
               isFeatured: post.isFeatured,
             }}

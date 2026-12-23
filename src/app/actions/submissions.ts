@@ -51,6 +51,7 @@ export async function createSubmission(
       categoryId: v.data.categoryId,
       nickname: v.data.nickname ?? null,
       contact: v.data.contact ?? null,
+      validity: v.data.validity,
       ip,
       userAgent,
       status: "pending",
