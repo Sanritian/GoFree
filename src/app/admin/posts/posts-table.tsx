@@ -294,7 +294,7 @@ export function PostsTable({
         <>
           {/* 桌面表格 */}
           <div className="mt-3 hidden overflow-x-auto border border-line-strong bg-surface md:block">
-            <table className="w-full text-left text-[13px]">
+            <table className="w-full min-w-[980px] text-left text-[13px]">
               <thead className="border-b border-line bg-paper text-[12px] text-ink-3">
                 <tr>
                   <th className="w-8 px-3 py-2.5">
@@ -330,16 +330,22 @@ export function PostsTable({
                           {p.isFeatured ? " · 精选" : ""}
                         </p>
                       </td>
-                      <td className="whitespace-nowrap px-3 py-3">
-                        <span className="tag">{p.categoryName}</span>{" "}
-                        <span className="tag">{VALIDITY_LABEL[p.validity] ?? "限时"}</span>
-                        {p.vendor && <span className="tag ml-1">{p.vendor}</span>}
-                        {p.value && <span className="tag ml-1">{p.value}</span>}
+                      <td className="px-3 py-3">
+                        <div className="flex flex-wrap gap-1">
+                          <span className="tag">{p.categoryName}</span>
+                          <span className="tag">{VALIDITY_LABEL[p.validity] ?? "限时"}</span>
+                          {p.vendor && <span className="tag">{p.vendor}</span>}
+                          {p.value && <span className="tag">{p.value}</span>}
+                        </div>
                       </td>
                       <td className="whitespace-nowrap px-3 py-3 text-[12px]">
                         <span className={`status ${st.cls}`}>{st.label}</span>
                       </td>
-                      <td className="px-3 py-3">{rowActions(p)}</td>
+                      <td className="px-3 py-3">
+                        <div className="flex flex-wrap items-center gap-2 [&_a]:shrink-0 [&_button]:shrink-0 [&_form]:shrink-0">
+                          {rowActions(p)}
+                        </div>
+                      </td>
                     </tr>
                   );
                 })}
