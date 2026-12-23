@@ -1,26 +1,96 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* 方向 A「今日快报」纸媒风 · 设计 Token（docs/design-directions.md 第 3 节） */
+@theme {
+  --color-paper: #fbfaf7;
+  --color-surface: #ffffff;
+  --color-ink: #17181a;
+  --color-ink-2: #4b4f55;
+  --color-ink-3: #8a8f96;
+  --color-ink-4: #b9bcc1;
+  --color-line: #e6e3dc;
+  --color-line-strong: #cfcbc2;
+  --color-brand: #c4321c;
+  --color-brand-dark: #a3260f;
+  --color-brand-soft: #fbf1ec;
+  --color-brand-tint: #f6e3db;
+  --color-ok: #1e7f4b;
+  --color-ok-soft: #eaf5ee;
+  --color-warn: #b45309;
+  --color-warn-soft: #fdf3e3;
+  --color-dead: #8a8f96;
+  --color-dead-soft: #f1f1ef;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
+  --font-serif:
+    "Songti SC", STSong, "Noto Serif CJK SC", "Source Han Serif SC", "SimSun",
+    serif;
+  --font-mono:
+    ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", monospace;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  /* 纸张颗粒感：内联 SVG 噪点，极低透明度 */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@layer components {
+  .tag {
+    @apply inline-flex h-[18px] items-center whitespace-nowrap border border-ink/25 px-1.5 text-[11px] leading-none text-ink-2;
+  }
+  .tag-official {
+    @apply border-ink bg-ink text-paper;
+  }
+  .tag-top {
+    @apply border-brand bg-brand font-semibold tracking-[0.15em] text-white;
+  }
+  .verified {
+    @apply inline-flex items-center gap-[3px] whitespace-nowrap text-[11px] font-medium leading-none text-ok;
+  }
+  .status {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap text-[12px] leading-none;
+  }
+  .status::before {
+    content: "";
+    @apply inline-block h-[6px] w-[6px] rounded-full bg-current;
+  }
+  .tab {
+    @apply h-10 whitespace-nowrap border-b-2 border-transparent text-ink-2 transition-colors hover:text-ink;
+  }
+  .tab-active {
+    @apply border-brand font-semibold text-ink;
+  }
+  .btn-primary {
+    @apply inline-flex select-none items-center justify-center gap-1.5 bg-brand font-medium text-white transition hover:bg-brand-dark active:translate-y-px;
+  }
+  .btn-secondary {
+    @apply inline-flex select-none items-center justify-center gap-1.5 border border-ink/60 font-medium text-ink transition-colors hover:bg-ink hover:text-paper;
+  }
+  .item-title {
+    @apply block text-[15px] font-medium leading-[1.4] text-ink transition-colors group-hover:text-brand-dark sm:text-[16px];
+  }
+  .item-time {
+    @apply w-10 shrink-0 pt-[23px] text-right font-mono text-[13px] leading-none tabular-nums text-ink-3 transition-colors group-hover:text-ink sm:w-12;
+  }
+  .field {
+    @apply w-full rounded-[2px] border border-line-strong bg-surface px-3 py-2 text-[14px] text-ink outline-none transition-colors placeholder:text-ink-4 focus:border-ink;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+  }
 }

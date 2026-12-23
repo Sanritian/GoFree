@@ -1,0 +1,200 @@
+"use client";
+
+import { useActionState, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { createSubmission } from "@/app/actions/submissions";
+import type { Category } from "@/lib/types";
+
+type SubmitState = { ok: boolean; error?: string } | null;
+
+const initialState: SubmitState = null;
+
+function SubmitFormInner({
+  categories,
+  onReset,
+}: {
+  categories: Category[];
+  onReset: () => void;
+}) {
+  const startedAt = useRef<number>(0);
+  useEffect(() => {
+    startedAt.current = Date.now();
+  }, []);
+
+  const [state, formAction, pending] = useActionState(
+    async (_prev: SubmitState, formData: FormData): Promise<SubmitState> => {
+      const input = {
+        url: String(formData.get("url") ?? "").trim(),
+        title: String(formData.get("title") ?? "").trim(),
+        categorySlug: String(formData.get("categorySlug") ?? ""),
+        content: String(formData.get("content") ?? "").trim(),
+        nickname: String(formData.get("nickname") ?? "").trim(),
+        contact: String(formData.get("contact") ?? "").trim(),
+      };
+      const honeypot = String(formData.get("website") ?? "");
+      const res = await createSubmission(input, honeypot, startedAt.current);
+      return res.ok ? { ok: true } : { ok: false, error: res.error ?? "提交失败，请稍后再试" };
+    },
+    initialState,
+  );
+
+  if (state?.ok) {
+    return (
+      <div className="border border-ok/25 bg-ok-soft px-5 py-8 text-center">
+        <p className="font-serif text-[20px] font-bold text-ok">已提交</p>
+        <p className="mt-2 text-[14px] leading-[1.7] text-ink-2">
+          感谢你的线报！我们会在 30 分钟内完成人工审核，通过后立即上线。
+        </p>
+        <button
+          type="button"
+          onClick={onReset}
+          className="btn-secondary mt-5 h-10 px-5 text-[14px]"
+        >
+          再提交一条
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <form action={formAction} className="space-y-5" noValidate={false}>
+      {/* 蜜罐字段：正常用户看不到，机器人填写后会被静默丢弃 */}
+      <div className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
+        <label htmlFor="website">网站（请勿填写）</label>
+        <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+      </div>
+
+      <div>
+        <label htmlFor="url" className="block text-[14px] font-medium">
+          活动链接 <span className="text-brand">*</span>
+        </label>
+        <input
+          id="url"
+          name="url"
+          type="url"
+          required
+          inputMode="url"
+          placeholder="https://..."
+          className="field mt-1.5"
+        />
+        <p className="mt-1 text-[12px] text-ink-3">请粘贴活动官方页面链接</p>
+      </div>
+
+      <div>
+        <label htmlFor="title" className="block text-[14px] font-medium">
+          活动标题 <span className="text-brand">*</span>
+        </label>
+        <input
+          id="title"
+          name="title"
+          type="text"
+          required
+          maxLength={40}
+          placeholder="在哪、领什么、省多少，例如：招行 App 充话费满 100 减 5 元"
+          className="field mt-1.5"
+        />
+        <p className="mt-1 text-[12px] text-ink-3">最多 40 字，写清「在哪、领什么、省多少」</p>
+      </div>
+
+      <div>
+        <label htmlFor="categorySlug" className="block text-[14px] font-medium">
+          分类 <span className="text-brand">*</span>
+        </label>
+        <select
+          id="categorySlug"
+          name="categorySlug"
+          required
+          defaultValue=""
+          className="field mt-1.5"
+        >
+          <option value="" disabled>
+            请选择
+          </option>
+          {categories.map((c) => (
+            <option key={c.id} value={c.slug}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div>
+        <label htmlFor="content" className="block text-[14px] font-medium">
+          补充说明 <span className="font-normal text-ink-3">（选填）</span>
+        </label>
+        <textarea
+          id="content"
+          name="content"
+          rows={4}
+          maxLength={2000}
+          placeholder="怎么参与、有什么门槛、截止时间等"
+          className="field mt-1.5 resize-y"
+        />
+      </div>
+
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label htmlFor="nickname" className="block text-[14px] font-medium">
+            你的称呼 <span className="font-normal text-ink-3">（选填）</span>
+          </label>
+          <input
+            id="nickname"
+            name="nickname"
+            type="text"
+            maxLength={20}
+            placeholder="匿名网友"
+            className="field mt-1.5"
+          />
+        </div>
+        <div>
+          <label htmlFor="contact" className="block text-[14px] font-medium">
+            联系方式 <span className="font-normal text-ink-3">（选填）</span>
+          </label>
+          <input
+            id="contact"
+            name="contact"
+            type="text"
+            maxLength={50}
+            placeholder="仅在需要核实时联系你，不会公开"
+            className="field mt-1.5"
+          />
+        </div>
+      </div>
+
+      {state && !state.ok && (
+        <p
+          role="alert"
+          aria-live="polite"
+          className="border border-brand/30 bg-brand-soft px-3 py-2 text-[13px] text-brand-dark"
+        >
+          {state.error}
+        </p>
+      )}
+
+      <div className="flex flex-wrap items-center gap-4">
+        <button
+          type="submit"
+          disabled={pending}
+          className="btn-primary h-10 px-6 text-[14px] disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {pending ? "提交中…" : "提交线报"}
+        </button>
+        <Link href="/" className="text-[13px] text-ink-3 hover:text-ink">
+          返回首页
+        </Link>
+      </div>
+    </form>
+  );
+}
+
+/** 用 key 重挂载表单，实现「再提交一条」 */
+export function SubmitForm({ categories }: { categories: Category[] }) {
+  const [attempt, setAttempt] = useState(0);
+  return (
+    <SubmitFormInner
+      key={attempt}
+      categories={categories}
+      onReset={() => setAttempt((n) => n + 1)}
+    />
+  );
+}

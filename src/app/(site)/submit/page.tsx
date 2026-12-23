@@ -1,0 +1,58 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { getCategories } from "@/lib/categories";
+import { SubmitForm } from "@/components/submit-form";
+
+export const metadata = { title: "提交线报" };
+
+export default function SubmitPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="mx-auto max-w-2xl px-4 py-8">
+          <p className="text-[13px] text-ink-3">加载中…</p>
+        </main>
+      }
+    >
+      <SubmitContent />
+    </Suspense>
+  );
+}
+
+async function SubmitContent() {
+  await connection();
+  const categories = await getCategories();
+
+  return (
+    <main className="mx-auto max-w-2xl px-4 py-6 sm:py-10">
+      <h1 className="font-serif text-[24px] font-bold">提交线报</h1>
+      <p className="mt-1.5 text-[14px] text-ink-2">
+        提交后通常 30 分钟内完成人工审核。通过后立即上线，并标注「已审」。
+      </p>
+
+      <section className="mt-5 border border-line-strong bg-surface px-4 py-4 sm:px-5">
+        <h2 className="text-[13px] font-semibold text-ink">
+          以下内容不会被收录，请勿提交：
+        </h2>
+        <ul className="mt-2 space-y-1.5 text-[13px] leading-[1.6] text-ink-2">
+          <li className="flex gap-2">
+            <span className="shrink-0 text-brand">—</span>
+            <span>需要先付费、拉人头才能享受的「优惠」</span>
+          </li>
+          <li className="flex gap-2">
+            <span className="shrink-0 text-brand">—</span>
+            <span>要求下载来源不明 App，或填写过多个人信息</span>
+          </li>
+          <li className="flex gap-2">
+            <span className="shrink-0 text-brand">—</span>
+            <span>付费推广、邀请码返利，或与优惠无关的内容</span>
+          </li>
+        </ul>
+      </section>
+
+      <div className="mt-6">
+        <SubmitForm categories={categories} />
+      </div>
+    </main>
+  );
+}

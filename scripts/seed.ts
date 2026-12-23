@@ -1,0 +1,201 @@
+import { db } from "../src/db/index";
+import { categories, posts, submissions } from "../src/db/schema";
+
+const HOUR = 3600 * 1000;
+const DAY = 24 * HOUR;
+
+async function main() {
+  const now = Date.now();
+  const at = (offsetMs: number) => new Date(now + offsetMs);
+
+  // 清空后重建（仅用于开发/演示环境）
+  await db.delete(submissions);
+  await db.delete(posts);
+  await db.delete(categories);
+
+  const cats = await db
+    .insert(categories)
+    .values([
+      { slug: "ecommerce", name: "电商", sortOrder: 1 },
+      { slug: "mobile", name: "话费流量", sortOrder: 2 },
+      { slug: "travel", name: "出行", sortOrder: 3 },
+      { slug: "game", name: "游戏福利", sortOrder: 4 },
+      { slug: "bank", name: "银行", sortOrder: 5 },
+      { slug: "food", name: "餐饮", sortOrder: 6 },
+      { slug: "other", name: "其他", sortOrder: 7 },
+    ])
+    .returning({ id: categories.id, slug: categories.slug });
+
+  const id = (slug: string) => {
+    const c = cats.find((x) => x.slug === slug);
+    if (!c) throw new Error(`missing category ${slug}`);
+    return c.id;
+  };
+
+  await db.insert(posts).values([
+    {
+      title: "淘宝「百亿补贴」冬日专场：iPhone 17 直降 1200 元，以旧换新再补 800 元",
+      summary:
+        "叠加国家补贴后 256GB 到手 5299 元，比官网便宜约 1200 元；需先在 App「百亿补贴」专区领券。",
+      content:
+        "怎么薅\n1. 打开淘宝 App，进入「百亿补贴」频道，领取 1200 元直降券\n2. 选择 iPhone 17 256GB，下单时自动抵扣\n3. 如有旧机，可在结算页叠加「以旧换新」再补 800 元\n\n注意事项\n· 每人限购 1 台，券当日有效\n· 以旧换新补贴需旧机估价满 500 元\n· 活动链接指向淘宝官方活动页",
+      url: "https://example.com/taobao-baiyi-iphone17",
+      categoryId: id("ecommerce"),
+      source: "official",
+      isFeatured: true,
+      publishedAt: at(-1 * HOUR),
+      expiresAt: at(8 * HOUR),
+    },
+    {
+      title: "掌上生活 App 新用户首充 50 元话费立减 10 元，三网通用",
+      summary: "新用户首充 50 元话费实付 40 元，移动/联通/电信均可，到账一般 5 分钟内。",
+      content:
+        "怎么薅\n1. 下载并登录掌上生活 App\n2. 进入「生活 → 手机充值」，选择 50 元档位\n3. 新用户首充自动立减 10 元\n\n注意事项\n· 仅限首次充值的用户\n· 每个手机号限 1 次\n· 到账时间以运营商为准",
+      url: "https://example.com/cmb-life-recharge",
+      categoryId: id("mobile"),
+      source: "community",
+      isFeatured: true,
+      publishedAt: at(-2 * HOUR),
+      expiresAt: at(2 * DAY + 6 * HOUR),
+    },
+    {
+      title: "招商银行「周三羊毛日」：手机充值满 100 减 5 元，信用卡还款随机立减最高 99 元",
+      content:
+        "怎么薅\n1. 打开招商银行 App → 生活 → 充值中心\n2. 选择手机号，充值 100 元\n3. 支付时自动立减 5 元\n\n注意事项\n· 每月限 1 次；仅限借记卡支付\n· 随机立减金额以支付页面为准",
+      url: "https://example.com/cmb-wednesday",
+      categoryId: id("bank"),
+      source: "official",
+      publishedAt: at(-45 * 60 * 1000),
+      expiresAt: at(6 * HOUR),
+    },
+    {
+      title: "《原神》前瞻直播兑换码 3 枚，各含 60 原石，今晚 24:00 前有效",
+      content:
+        "怎么薅\n1. 打开游戏 → 设置 → 账户 → 兑换码\n2. 依次输入三个兑换码\n3. 奖励发放至游戏内邮箱\n\n注意事项\n· 每个账号每个兑换码限用 1 次\n· 过期无法补领",
+      url: "https://example.com/genshin-codes",
+      categoryId: id("game"),
+      source: "community",
+      publishedAt: at(-90 * 60 * 1000),
+      expiresAt: at(13 * HOUR),
+    },
+    {
+      title: "滴滴「周中打车券」：满 20 减 6 元，每日 10:00 开抢，今日还剩 1.3 万张",
+      content:
+        "怎么薅\n1. 打开滴滴出行 App 或小程序\n2. 进入「优惠 → 领券中心」\n3. 领取周中打车券，当日有效\n\n注意事项\n· 仅限工作日 10:00–17:00 使用\n· 每天限量，先到先得",
+      url: "https://example.com/didi-weekday",
+      categoryId: id("travel"),
+      source: "official",
+      publishedAt: at(-150 * 60 * 1000),
+      expiresAt: at(4 * HOUR),
+    },
+    {
+      title: "京东秒杀「午场」：日用品 5 折起，满 199 减 30 券现在可领，12:00 开抢",
+      content:
+        "怎么薅\n1. 打开京东 App → 秒杀频道\n2. 先领「满 199 减 30」券\n3. 12:00 准时开抢午场商品\n\n注意事项\n· 券数量有限，领完即止\n· 秒杀商品不参与价保",
+      url: "https://example.com/jd-miaosha",
+      categoryId: id("ecommerce"),
+      source: "official",
+      publishedAt: at(-3 * HOUR),
+      expiresAt: at(50 * 60 * 1000),
+    },
+    {
+      title: "麦当劳「8.8 会员日」：会员任意消费免费领麦辣鸡腿堡，今天最后一天",
+      content:
+        "怎么薅\n1. 打开麦当劳 App / 小程序\n2. 进入会员日专区领取免费汉堡券\n3. 任意消费后随单核销\n\n注意事项\n· 仅限会员，需任意消费\n· 每个账号限领 1 次",
+      url: "https://example.com/mcd-memberday",
+      categoryId: id("food"),
+      source: "official",
+      publishedAt: at(-4 * HOUR),
+      expiresAt: at(13 * HOUR),
+    },
+    {
+      title: "拼多多「百亿补贴」iPhone 17 Pro 12 期免息，到手 7199 元起",
+      content:
+        "怎么薅\n1. 打开拼多多 App → 百亿补贴\n2. 搜索 iPhone 17 Pro\n3. 选择 12 期免息下单\n\n注意事项\n· 活动已于今日 10:00 结束\n· 本条目保留作存档",
+      url: "https://example.com/pdd-iphone17pro",
+      categoryId: id("ecommerce"),
+      source: "official",
+      publishedAt: at(-5 * HOUR),
+      expiresAt: at(-1 * HOUR),
+    },
+    {
+      title: "《王者荣耀》每日一键领取：50 钻石 + 188 金币，公众号菜单栏领取",
+      content:
+        "怎么薅\n1. 关注游戏官方公众号\n2. 点击菜单栏「每日福利」\n3. 绑定角色后一键领取\n\n注意事项\n· 每日限领 1 次\n· 活动已结束",
+      url: "https://example.com/wzry-daily",
+      categoryId: id("game"),
+      source: "community",
+      publishedAt: at(-26 * HOUR),
+      expiresAt: at(-20 * HOUR),
+    },
+    {
+      title: "12306 会员积分兑换：10000 积分起兑 20 元购票优惠券，每月限量",
+      content:
+        "怎么薅\n1. 打开铁路 12306 App → 铁路会员 → 积分兑换\n2. 选择 20 元购票优惠券\n3. 用 10000 积分兑换，购票时自动抵扣\n\n注意事项\n· 每月限量，兑完即止\n· 优惠券有效期 30 天",
+      url: "https://example.com/12306-points",
+      categoryId: id("travel"),
+      source: "official",
+      publishedAt: at(-26 * HOUR),
+      expiresAt: at(3 * DAY),
+    },
+    {
+      title: "网易云音乐「黑胶 VIP」7 天体验卡，限新用户，活动页领取",
+      content: "怎么薅\n1. 打开活动页\n2. 登录后领取 7 天体验卡\n\n注意事项\n· 仅限新用户\n· 该活动已下线，保留作存档",
+      url: "https://example.com/netease-vip",
+      categoryId: id("other"),
+      source: "official",
+      isDisabled: true,
+      publishedAt: at(-28 * HOUR),
+      expiresAt: at(2 * DAY),
+    },
+  ]);
+
+  await db.insert(submissions).values([
+    {
+      title: "农业银行 App 缴费满 50 减 8 元，水电燃气都可用",
+      content:
+        "在农行 App「生活缴费」里交水电燃气，满 50 自动减 8 元，每月 1 次，好像到月底结束。",
+      url: "https://example.com/abc-payment",
+      categoryId: id("bank"),
+      nickname: "阿花",
+      contact: "",
+      ip: "203.0.113.10",
+      userAgent: "seed",
+      status: "pending",
+      createdAt: at(-20 * 60 * 1000),
+    },
+    {
+      title: "瑞幸咖啡新用户 9.9 元任选一杯，需下载 App 注册",
+      content: "朋友说新用户注册后首杯 9.9，不确定是不是所有门店都参加。",
+      url: "https://example.com/luckin-newuser",
+      categoryId: id("food"),
+      nickname: "匿名网友",
+      contact: "",
+      ip: "203.0.113.11",
+      userAgent: "seed",
+      status: "pending",
+      createdAt: at(-50 * 60 * 1000),
+    },
+    {
+      title: "中国移动 App 签到 7 天送 2GB 流量包",
+      content: "移动 App 首页签到，连续 7 天可以领 2GB 日包，仅限部分省份。",
+      url: "https://example.com/cmcc-signin",
+      categoryId: id("mobile"),
+      nickname: "老李",
+      contact: "138****0000",
+      ip: "203.0.113.12",
+      userAgent: "seed",
+      status: "pending",
+      createdAt: at(-2 * HOUR),
+    },
+  ]);
+
+  console.log("seed done:", cats.length, "categories");
+}
+
+main()
+  .then(() => process.exit(0))
+  .catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });

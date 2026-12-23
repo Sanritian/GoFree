@@ -1,0 +1,162 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { connection } from "next/server";
+import { getPublishedPosts } from "@/lib/posts";
+import { getCategories } from "@/lib/categories";
+import { toPostView } from "@/components/post-view";
+import { FeaturedSection } from "@/components/featured";
+import { TimelineList } from "@/components/timeline-list";
+import { PlusIcon, ArrowIcon } from "@/components/icons";
+
+type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
+
+export default function HomePage({ searchParams }: { searchParams: SearchParams }) {
+  return (
+    <Suspense
+      fallback={
+        <main className="mx-auto max-w-6xl px-4 py-8">
+          <p className="text-[13px] text-ink-3">正在加载今日线报…</p>
+        </main>
+      }
+    >
+      <HomeContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
+  await connection();
+  const sp = await searchParams;
+  const raw = sp.c;
+  const categorySlug = typeof raw === "string" && raw !== "" ? raw : undefined;
+
+  const [categories, posts] = await Promise.all([
+    getCategories(),
+    getPublishedPosts({ categorySlug, includeExpired: true }),
+  ]);
+  const validSlug =
+    categorySlug && categories.some((c) => c.slug === categorySlug)
+      ? categorySlug
+      : undefined;
+
+  const now = new Date();
+  const views = posts.map((p) => toPostView(p, now));
+  const featured = views.filter((p) => p.isFeatured && !p.isExpired).slice(0, 2);
+  const featuredIds = new Set(featured.map((p) => p.id));
+  const timeline = views.filter((p) => !featuredIds.has(p.id));
+  const activeCategory = categories.find((c) => c.slug === validSlug);
+
+  return (
+    <main className="mx-auto max-w-6xl px-4 py-5 sm:py-8 lg:grid lg:grid-cols-12 lg:gap-10">
+      <div className="min-w-0 lg:col-span-8">
+        {activeCategory && (
+          <p className="mb-3 text-[13px] text-ink-2">
+            当前分类：<b className="font-semibold text-ink">{activeCategory.name}</b>
+            <Link href="/" className="ml-3 text-brand hover:text-brand-dark">
+              查看全部
+            </Link>
+          </p>
+        )}
+
+        <FeaturedSection posts={featured} />
+        <TimelineList posts={timeline} />
+
+        {/* 列表尾部 CTA */}
+        <section className="mt-8 border border-dashed border-ink/25 px-4 py-6 text-center">
+          <p className="font-serif text-[18px] font-bold sm:text-[20px]">
+            发现了值得薅的优惠？
+          </p>
+          <p className="mt-1.5 text-[13px] text-ink-2">
+            提交后通常 30 分钟内完成人工审核，通过后立即上线
+          </p>
+          <Link href="/submit" className="btn-primary mt-4 h-10 px-5 text-[14px]">
+            <PlusIcon className="h-4 w-4" />
+            提交线报
+          </Link>
+        </section>
+
+        {/* 移动端：本站如何运作（桌面端在侧栏） */}
+        <section
+          className="mt-8 border-t border-line-strong pt-5 lg:hidden"
+          aria-labelledby="how-mobile"
+        >
+          <h2 id="how-mobile" className="font-serif text-[18px] font-bold">
+            本站如何运作
+          </h2>
+          <ol className="mt-3 grid grid-cols-3 gap-3 text-[12px] leading-[1.6] text-ink-2">
+            <li>
+              <b className="mb-0.5 block font-mono text-[14px] font-semibold text-brand">01</b>
+              提交或发现优惠
+            </li>
+            <li>
+              <b className="mb-0.5 block font-mono text-[14px] font-semibold text-brand">02</b>
+              人工核验真实性与链接安全
+            </li>
+            <li>
+              <b className="mb-0.5 block font-mono text-[14px] font-semibold text-brand">03</b>
+              通过后发布，到期标注失效
+            </li>
+          </ol>
+          <p className="mt-3 text-[12px] text-ink-3">
+            不收录：要先付费或拉人头的「优惠」、来源不明的 App、付费推广位。
+          </p>
+        </section>
+      </div>
+
+      {/* 桌面侧栏 */}
+      <aside className="hidden lg:col-span-4 lg:block">
+        <div className="sticky top-[150px] space-y-8">
+          <section className="border-t-2 border-ink pt-4">
+            <h2 className="font-serif text-[20px] font-bold">本站如何运作</h2>
+            <ol className="mt-4 space-y-4 text-[13px] leading-[1.6] text-ink-2">
+              <li className="flex gap-3">
+                <span className="shrink-0 font-mono font-semibold tabular-nums text-brand">01</span>
+                <span>编辑与网友发现优惠，提交到本站</span>
+              </li>
+              <li className="flex gap-3">
+                <span className="shrink-0 font-mono font-semibold tabular-nums text-brand">02</span>
+                <span>人工核验：活动是否真实、链接是否指向官方渠道、有没有隐藏门槛</span>
+              </li>
+              <li className="flex gap-3">
+                <span className="shrink-0 font-mono font-semibold tabular-nums text-brand">03</span>
+                <span>通过后发布；到期自动标记「已失效」并保留存档</span>
+              </li>
+            </ol>
+          </section>
+
+          <section className="border-t border-line-strong pt-4">
+            <h2 className="text-[14px] font-semibold">我们不收录</h2>
+            <ul className="mt-3 space-y-2 text-[13px] leading-[1.6] text-ink-2">
+              <li className="flex gap-2">
+                <span className="shrink-0 text-brand">—</span>
+                <span>需要先付费、拉人头才能享受的「优惠」</span>
+              </li>
+              <li className="flex gap-2">
+                <span className="shrink-0 text-brand">—</span>
+                <span>要求下载来源不明 App，或填写过多个人信息</span>
+              </li>
+              <li className="flex gap-2">
+                <span className="shrink-0 text-brand">—</span>
+                <span>付费推广位——本站没有这个功能</span>
+              </li>
+            </ul>
+          </section>
+
+          <section className="border-t border-line-strong pt-4">
+            <h2 className="text-[14px] font-semibold">发现线报有误？</h2>
+            <p className="mt-2 text-[13px] leading-[1.6] text-ink-2">
+              活动提前结束、链接失效、规则变了，都欢迎告诉我们。
+            </p>
+            <Link
+              href="/submit"
+              className="mt-2 inline-flex items-center gap-1 text-[13px] font-medium text-brand hover:text-brand-dark"
+            >
+              反馈纠错
+              <ArrowIcon className="h-3.5 w-3.5" />
+            </Link>
+          </section>
+        </div>
+      </aside>
+    </main>
+  );
+}
