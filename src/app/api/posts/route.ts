@@ -40,10 +40,17 @@ function serialize(p: PostWithCategory) {
   };
 }
 
+/** 北京时区下的 yyyy-mm-dd */
+function dayKeyCN(d: Date): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai" }).format(d);
+}
+
 /**
  * 公开只读接口：返回全部已发布线报（默认不分页）。
- * 查询参数（均可选）：category=分类 slug；q=关键词；includeExpired=1 含已失效；
- * limit / offset 分页。
+ * 查询参数（均可选）：
+ * - category=分类 slug；q=关键词；includeExpired=1 含已失效
+ * - date=YYYY-MM-DD（按发布时间筛选某一天，北京时间）；today=1（等同于 date=今天北京时间）
+ * - limit / offset 分页
  */
 export async function GET(request: NextRequest) {
   await connection();
@@ -59,6 +66,18 @@ export async function GET(request: NextRequest) {
   const includeExpired = ["1", "true", "yes"].includes(
     (sp.get("includeExpired") ?? "").toLowerCase(),
   );
+
+  // 日期筛选：date=YYYY-MM-DD 或 today=1（北京时间）
+  const todayFlag = ["1", "true", "yes"].includes(
+    (sp.get("today") ?? "").toLowerCase(),
+  );
+  const dateRaw = sp.get("date")?.trim() || "";
+  const targetDate = todayFlag
+    ? dayKeyCN(new Date())
+    : /^\d{4}-\d{2}-\d{2}$/.test(dateRaw)
+      ? dateRaw
+      : "";
+
   const limitRaw = Number(sp.get("limit"));
   const offsetRaw = Number(sp.get("offset"));
   const limit =
@@ -71,15 +90,19 @@ export async function GET(request: NextRequest) {
     includeExpired,
     q,
   });
+  const filtered = targetDate
+    ? all.filter((p) => dayKeyCN(p.publishedAt) === targetDate)
+    : all;
   const sliced =
     offset || limit
-      ? all.slice(offset ?? 0, limit ? (offset ?? 0) + limit : undefined)
-      : all;
+      ? filtered.slice(offset ?? 0, limit ? (offset ?? 0) + limit : undefined)
+      : filtered;
 
   return NextResponse.json(
     {
       code: 0,
-      total: all.length,
+      date: targetDate || null,
+      total: filtered.length,
       data: sliced.map(serialize),
     },
     { headers: CORS },
