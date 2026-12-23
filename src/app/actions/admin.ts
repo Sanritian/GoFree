@@ -9,7 +9,7 @@ import { requireSession } from "@/lib/auth";
 import { SETTING_KEYS } from "@/lib/settings";
 import { logAudit } from "@/lib/audit";
 import { notifyNewSubmission } from "@/lib/notify";
-import { joinTags, REQUIREMENTS, STOCK_STATUS } from "@/lib/ai";
+import { joinTags, parseList, STOCK_STATUS } from "@/lib/ai";
 
 type Validity = "timed" | "longterm" | "oneshot";
 
@@ -64,10 +64,13 @@ function readPostForm(formData: FormData) {
   const vendor = String(formData.get("vendor") ?? "").trim().slice(0, 40) || null;
   const offerType = String(formData.get("offerType") ?? "").trim().slice(0, 30) || null;
   const region = String(formData.get("region") ?? "").trim().slice(0, 20) || null;
-  const requirementsRaw = formData
-    .getAll("requirements")
-    .map((v) => String(v))
-    .filter((v) => v in REQUIREMENTS);
+  const requirementsRaw = parseList(
+    formData
+      .getAll("requirements")
+      .map((v) => String(v))
+      .join(","),
+    8,
+  ).map((s) => s.slice(0, 20));
   const value = String(formData.get("value") ?? "").trim().slice(0, 60) || null;
   const code = String(formData.get("code") ?? "").trim().slice(0, 120) || null;
   const riskNote = String(formData.get("riskNote") ?? "").trim().slice(0, 300) || null;

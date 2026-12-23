@@ -3,14 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Category, PostValidity } from "@/lib/types";
 import { PostContent } from "@/components/post-content";
-import {
-  OFFER_TYPES,
-  REGIONS,
-  REQUIREMENTS,
-  STOCK_STATUS,
-  TRUST_LEVELS,
-  VENDORS,
-} from "@/lib/ai";
+import { STOCK_STATUS, TRUST_LEVELS } from "@/lib/ai";
 
 export type PostFormDefaults = {
   title: string;
@@ -259,43 +252,37 @@ export function PostForm({
                 <input
                   id="vendor"
                   name="vendor"
-                  list="admin-vendor-suggestions"
                   maxLength={40}
                   defaultValue={defaults.vendor ?? ""}
                   placeholder="如 OpenAI、Namecheap"
                   className="field mt-1.5"
                 />
-                <datalist id="admin-vendor-suggestions">
-                  {VENDORS.map((v) => (
-                    <option key={v} value={v} />
-                  ))}
-                </datalist>
               </div>
               <div>
                 <label htmlFor="offerType" className="block text-[13px] font-medium">
                   优惠类型
                 </label>
-                <select id="offerType" name="offerType" defaultValue={defaults.offerType ?? ""} className="field mt-1.5">
-                  <option value="">不适用</option>
-                  {Object.entries(OFFER_TYPES).map(([k, v]) => (
-                    <option key={k} value={k}>
-                      {v}
-                    </option>
-                  ))}
-                </select>
+                <input
+                  id="offerType"
+                  name="offerType"
+                  maxLength={30}
+                  defaultValue={defaults.offerType ?? ""}
+                  placeholder="如 免费额度、首年免费"
+                  className="field mt-1.5"
+                />
               </div>
               <div>
                 <label htmlFor="region" className="block text-[13px] font-medium">
                   地区限制
                 </label>
-                <select id="region" name="region" defaultValue={defaults.region ?? ""} className="field mt-1.5">
-                  <option value="">不确定</option>
-                  {Object.entries(REGIONS).map(([k, v]) => (
-                    <option key={k} value={k}>
-                      {v}
-                    </option>
-                  ))}
-                </select>
+                <input
+                  id="region"
+                  name="region"
+                  maxLength={20}
+                  defaultValue={defaults.region ?? ""}
+                  placeholder="如 国内可用、仅海外"
+                  className="field mt-1.5"
+                />
               </div>
             </div>
             <div className="grid gap-5 sm:grid-cols-2">
@@ -326,22 +313,19 @@ export function PostForm({
                 <input id="renewalPrice" name="renewalPrice" maxLength={80} defaultValue={defaults.renewalPrice ?? ""} placeholder="如：首年免费，续费 ¥69/年" className="field mt-1.5" />
               </div>
             </div>
-            <fieldset>
-              <legend className="text-[13px] font-medium">参与门槛</legend>
-              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-[13px]">
-                {Object.entries(REQUIREMENTS).map(([k, v]) => (
-                  <label key={k} className="flex items-center gap-1.5">
-                    <input
-                      type="checkbox"
-                      name="requirements"
-                      value={k}
-                      defaultChecked={defaults.requirements?.includes(k)}
-                    />
-                    {v}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
+            <div>
+              <label htmlFor="requirements" className="block text-[13px] font-medium">
+                参与门槛 <span className="font-normal text-ink-3">（逗号分隔）</span>
+              </label>
+              <input
+                id="requirements"
+                name="requirements"
+                maxLength={100}
+                defaultValue={(defaults.requirements ?? []).join(", ")}
+                placeholder="如：需绑卡, 需学生认证, 需 GitHub"
+                className="field mt-1.5"
+              />
+            </div>
             <div className="grid gap-5 sm:grid-cols-2">
               <div>
                 <label htmlFor="tags" className="block text-[13px] font-medium">

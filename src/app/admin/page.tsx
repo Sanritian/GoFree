@@ -12,7 +12,6 @@ import { PendingTable, type PendingItem } from "./pending-table";
 import { PendingPoller } from "./pending-poller";
 import { normalizeUrl, similarTitle } from "@/lib/normalize";
 import { getRejectReasons, getSettings } from "@/lib/settings";
-import { OFFER_TYPES } from "@/lib/ai";
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
@@ -181,7 +180,7 @@ async function AdminContent({ searchParams }: { searchParams: SearchParams }) {
       categoryName: s.categoryName,
       validityLabel: VALIDITY_LABEL[s.validity] ?? "限时",
       vendor: s.vendor,
-      offerTypeLabel: s.offerType ? (OFFER_TYPES as Record<string, string>)[s.offerType] ?? "" : "",
+      offerTypeLabel: s.offerType ?? "",
       value: s.value,
       dupReason: dupReason || undefined,
     };

@@ -2,7 +2,6 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { categories } from "@/db/schema";
 import { containsBlockedKeyword, getBlocklist, isBlockedHost } from "./blocklist";
-import { REQUIREMENTS } from "./ai";
 
 export type SubmissionValidity = "timed" | "longterm" | "oneshot";
 
@@ -65,9 +64,10 @@ export async function validateSubmission(input: unknown): Promise<ValidationResu
   const requirements = Array.isArray(raw.requirements)
     ? raw.requirements
         .filter((x): x is string => typeof x === "string")
-        .map((x) => x.trim())
-        .filter((x) => x in REQUIREMENTS)
-        .slice(0, 6)
+        .flatMap((x) => x.split(/[,，]+/))
+        .map((x) => x.trim().slice(0, 20))
+        .filter(Boolean)
+        .slice(0, 8)
     : [];
   const tags = Array.isArray(raw.tags)
     ? raw.tags

@@ -13,14 +13,7 @@ import { DetailSkeleton } from "@/components/skeleton";
 import { MaintenanceScreen } from "@/components/maintenance";
 import { getSettings } from "@/lib/settings";
 import { CopyCodeButton } from "@/components/copy-code";
-import {
-  labelOf,
-  OFFER_TYPES,
-  REGIONS,
-  REQUIREMENTS,
-  STOCK_STATUS,
-  TRUST_LEVELS,
-} from "@/lib/ai";
+import { labelOf, STOCK_STATUS, TRUST_LEVELS } from "@/lib/ai";
 
 type Params = Promise<{ id: string }>;
 
@@ -411,7 +404,7 @@ function ActionCard({
         {post.offerType && (
           <div className="flex justify-between gap-3">
             <dt className="text-ink-3">优惠类型</dt>
-            <dd className="text-ink">{labelOf(OFFER_TYPES, post.offerType)}</dd>
+            <dd className="text-ink">{post.offerType}</dd>
           </div>
         )}
         {post.value && (
@@ -435,15 +428,13 @@ function ActionCard({
         {post.region && (
           <div className="flex justify-between gap-3">
             <dt className="text-ink-3">地区</dt>
-            <dd className="text-ink">{labelOf(REGIONS, post.region)}</dd>
+            <dd className="text-ink">{post.region}</dd>
           </div>
         )}
         {post.requirements.length > 0 && (
           <div className="flex justify-between gap-3">
             <dt className="text-ink-3">参与门槛</dt>
-            <dd className="text-right text-ink">
-              {post.requirements.map((r) => labelOf(REQUIREMENTS, r)).join("、")}
-            </dd>
+            <dd className="text-right text-ink">{post.requirements.join("、")}</dd>
           </div>
         )}
         {post.trustLevel && (
@@ -452,6 +443,7 @@ function ActionCard({
             <dd className="text-ink">{labelOf(TRUST_LEVELS, post.trustLevel)}</dd>
           </div>
         )}
+        {/* 注：优惠类型 / 地区 / 门槛均为自由文本 */}
         {post.verifiedAt && (
           <div className="flex justify-between gap-3">
             <dt className="text-ink-3">最后核验</dt>

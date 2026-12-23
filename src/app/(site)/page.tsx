@@ -11,7 +11,6 @@ import { SearchBox } from "@/components/search-box";
 import { HomeSkeleton } from "@/components/skeleton";
 import { MaintenanceScreen } from "@/components/maintenance";
 import { getSettings } from "@/lib/settings";
-import { OFFER_TYPES, REGIONS, VENDORS } from "@/lib/ai";
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
@@ -102,30 +101,30 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
         <form action="/" method="get" className="mb-4 flex flex-wrap items-center gap-2 text-[13px]">
           {validSlug && <input type="hidden" name="c" value={validSlug} />}
           {q && <input type="hidden" name="q" value={q} />}
-          <select name="vendor" defaultValue={vendor ?? ""} aria-label="按厂商筛选" className="field h-9 w-32">
-            <option value="">全部厂商</option>
-            {VENDORS.map((v) => (
-              <option key={v} value={v}>
-                {v}
-              </option>
-            ))}
-          </select>
-          <select name="type" defaultValue={offerType ?? ""} aria-label="按优惠类型筛选" className="field h-9 w-36">
-            <option value="">全部类型</option>
-            {Object.entries(OFFER_TYPES).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </select>
-          <select name="region" defaultValue={region ?? ""} aria-label="按地区筛选" className="field h-9 w-32">
-            <option value="">全部地区</option>
-            {Object.entries(REGIONS).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </select>
+          <input
+            type="text"
+            name="vendor"
+            defaultValue={vendor ?? ""}
+            placeholder="厂商 / 平台"
+            aria-label="按厂商筛选"
+            className="field h-9 w-32"
+          />
+          <input
+            type="text"
+            name="type"
+            defaultValue={offerType ?? ""}
+            placeholder="优惠类型"
+            aria-label="按优惠类型筛选"
+            className="field h-9 w-32"
+          />
+          <input
+            type="text"
+            name="region"
+            defaultValue={region ?? ""}
+            placeholder="地区"
+            aria-label="按地区筛选"
+            className="field h-9 w-24"
+          />
           <input
             type="text"
             name="tag"
