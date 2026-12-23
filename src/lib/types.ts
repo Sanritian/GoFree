@@ -19,6 +19,19 @@ export type PostWithCategory = {
   endedAt: Date | null;
   /** 已手动标记失效，或限时线报已过 expiresAt */
   isExpired: boolean;
+  /* ---- AI 大模型羊毛结构化字段 ---- */
+  vendor: string | null;
+  offerType: string | null;
+  region: string | null;
+  requirements: string[];
+  value: string | null;
+  code: string | null;
+  riskNote: string | null;
+  tags: string[];
+  stockStatus: string;
+  verifiedAt: Date | null;
+  trustLevel: string | null;
+  hasReferral: boolean;
 };
 
 export type Category = { id: number; slug: string; name: string };

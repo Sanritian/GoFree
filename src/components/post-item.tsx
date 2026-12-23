@@ -77,9 +77,12 @@ export function PostItem({ post }: { post: PostView }) {
     return () => clearTimeout(timer);
   }, [post.isExpired, post.validity, post.expiresAt]);
 
+  const gone = post.stockStatus === "gone";
+  const dead = expired || gone;
+
   return (
     <article
-      className={`group flex gap-3 border-b border-line py-3 ${expired ? "opacity-60" : ""}`}
+      className={`group flex gap-3 border-b border-line py-3 ${dead ? "opacity-60" : ""}`}
     >
       <time className="item-time" dateTime={post.publishedAt.toISOString()}>
         {post.timeLabel}
@@ -87,14 +90,24 @@ export function PostItem({ post }: { post: PostView }) {
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
           <span className="tag">{post.categoryName}</span>
+          {post.vendor && <span className="tag border-ink/40 text-ink">{post.vendor}</span>}
+          {post.value && (
+            <span className="tag border-brand/40 bg-brand-soft text-brand-dark">
+              {post.value}
+            </span>
+          )}
           <SourceTag source={post.source} />
           <VerifiedMark />
+          {post.hasReferral && <span className="tag border-warn/50 text-warn">含邀请码</span>}
+          {post.stockStatus === "low" && !dead && (
+            <span className="tag border-warn/50 text-warn">库存紧张</span>
+          )}
         </div>
         <h3 className="mt-1">
           <Link
             href={`/posts/${post.id}`}
             className={
-              expired
+              dead
                 ? "block text-[15px] font-medium leading-[1.4] text-ink-3 sm:text-[16px]"
                 : "item-title"
             }
@@ -103,12 +116,25 @@ export function PostItem({ post }: { post: PostView }) {
           </Link>
         </h3>
         <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-ink-3">
-          <PostStatus post={post} precision="minute" />
+          {gone && !expired ? (
+            <span className="status text-dead">已抢光</span>
+          ) : (
+            <PostStatus post={post} precision="minute" />
+          )}
+          {post.tags.length > 0 && (
+            <span className="flex flex-wrap gap-1.5">
+              {post.tags.slice(0, 4).map((t) => (
+                <span key={t} className="text-[11px] text-ink-3">
+                  #{t}
+                </span>
+              ))}
+            </span>
+          )}
         </div>
       </div>
       <ChevronIcon
         className={`hidden h-4 w-4 shrink-0 self-center text-ink-4 sm:block ${
-          expired ? "" : "transition-all group-hover:translate-x-0.5 group-hover:text-brand"
+          dead ? "" : "transition-all group-hover:translate-x-0.5 group-hover:text-brand"
         }`}
       />
     </article>

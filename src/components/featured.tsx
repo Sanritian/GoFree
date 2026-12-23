@@ -38,8 +38,15 @@ export function FeaturedSection({ posts }: { posts: PostView[] }) {
         >
           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 sm:pr-16">
             <span className="tag">{post.categoryName}</span>
+            {post.vendor && <span className="tag border-ink/40 text-ink">{post.vendor}</span>}
+            {post.value && (
+              <span className="tag border-brand/40 bg-brand-soft text-brand-dark">
+                {post.value}
+              </span>
+            )}
             <SourceTag source={post.source} />
             <VerifiedMark />
+            {post.hasReferral && <span className="tag border-warn/50 text-warn">含邀请码</span>}
           </div>
           <h3
             className={`mt-1.5 font-bold leading-[1.4] transition-colors group-hover:text-brand-dark ${

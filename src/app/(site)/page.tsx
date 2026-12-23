@@ -11,6 +11,7 @@ import { SearchBox } from "@/components/search-box";
 import { HomeSkeleton } from "@/components/skeleton";
 import { MaintenanceScreen } from "@/components/maintenance";
 import { getSettings } from "@/lib/settings";
+import { OFFER_TYPES, REGIONS, VENDORS } from "@/lib/ai";
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
@@ -38,6 +39,10 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams;
   const categorySlug = firstParam(sp.c) || undefined;
   const q = firstParam(sp.q);
+  const vendor = firstParam(sp.vendor) || undefined;
+  const offerType = firstParam(sp.type) || undefined;
+  const region = firstParam(sp.region) || undefined;
+  const tag = firstParam(sp.tag) || undefined;
   const pageRaw = Number(firstParam(sp.page));
   const page = Number.isInteger(pageRaw) && pageRaw > 1 ? Math.min(pageRaw, 50) : 1;
 
@@ -47,6 +52,10 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
       categorySlug,
       includeExpired: true,
       q: q || undefined,
+      vendor,
+      offerType,
+      region,
+      tag,
       limit: page * PAGE_SIZE + 1,
     }),
   ]);
@@ -70,16 +79,67 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
     const params = new URLSearchParams();
     if (validSlug) params.set("c", validSlug);
     if (q) params.set("q", q);
+    if (vendor) params.set("vendor", vendor);
+    if (offerType) params.set("type", offerType);
+    if (region) params.set("region", region);
+    if (tag) params.set("tag", tag);
     if (n > 1) params.set("page", String(n));
     const qs = params.toString();
     return qs ? `/?${qs}` : "/";
   };
+  const hasAiFilter = Boolean(vendor || offerType || region || tag);
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-5 sm:py-8 lg:grid lg:grid-cols-12 lg:gap-10">
       <div className="min-w-0 lg:col-span-8">
         {/* 搜索 */}
         <SearchBox initialQ={q} categorySlug={validSlug} />
+
+        {/* AI 羊毛筛选 */}
+        <form action="/" method="get" className="mb-4 flex flex-wrap items-center gap-2 text-[13px]">
+          {validSlug && <input type="hidden" name="c" value={validSlug} />}
+          {q && <input type="hidden" name="q" value={q} />}
+          <select name="vendor" defaultValue={vendor ?? ""} aria-label="按厂商筛选" className="field h-9 w-32">
+            <option value="">全部厂商</option>
+            {VENDORS.map((v) => (
+              <option key={v} value={v}>
+                {v}
+              </option>
+            ))}
+          </select>
+          <select name="type" defaultValue={offerType ?? ""} aria-label="按优惠类型筛选" className="field h-9 w-36">
+            <option value="">全部类型</option>
+            {Object.entries(OFFER_TYPES).map(([k, v]) => (
+              <option key={k} value={k}>
+                {v}
+              </option>
+            ))}
+          </select>
+          <select name="region" defaultValue={region ?? ""} aria-label="按地区筛选" className="field h-9 w-32">
+            <option value="">全部地区</option>
+            {Object.entries(REGIONS).map(([k, v]) => (
+              <option key={k} value={k}>
+                {v}
+              </option>
+            ))}
+          </select>
+          <input
+            type="text"
+            name="tag"
+            defaultValue={tag ?? ""}
+            placeholder="标签，如：学生"
+            aria-label="按标签筛选"
+            className="field h-9 w-32"
+          />
+          <button type="submit" className="h-9 border border-ink/30 px-3 transition-colors hover:border-ink">
+            筛选
+          </button>
+          {hasAiFilter && (
+            <Link href={validSlug ? `/?c=${validSlug}` : "/"} className="text-ink-3 hover:text-ink">
+              清除筛选
+            </Link>
+          )}
+        </form>
 
         {(activeCategory || q) && (
           <p className="mb-3 text-[13px] text-ink-2">

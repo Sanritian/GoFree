@@ -74,6 +74,17 @@ async function EditSubmissionContent({
               publishedAt: null,
               isFeatured: false,
               isDraft: false,
+              vendor: sub.vendor,
+              offerType: sub.offerType,
+              region: sub.region,
+              requirements: sub.requirements ? sub.requirements.split(",").filter(Boolean) : [],
+              value: sub.value,
+              code: sub.code,
+              riskNote: sub.riskNote,
+              tags: sub.tags,
+              stockStatus: "available",
+              trustLevel: null,
+              hasReferral: sub.hasReferral,
             }}
             source="community"
             extra={

@@ -9,6 +9,7 @@ import { requireSession } from "@/lib/auth";
 import { SETTING_KEYS } from "@/lib/settings";
 import { logAudit } from "@/lib/audit";
 import { notifyNewSubmission } from "@/lib/notify";
+import { joinTags, REQUIREMENTS, STOCK_STATUS } from "@/lib/ai";
 
 type Validity = "timed" | "longterm" | "oneshot";
 
@@ -59,6 +60,28 @@ function readPostForm(formData: FormData) {
   const isFeatured = formData.get("isFeatured") === "on";
   const isDraft = formData.get("isDraft") === "on";
   if (!title || !url || !Number.isInteger(categoryId)) return null;
+
+  const vendor = String(formData.get("vendor") ?? "").trim().slice(0, 40) || null;
+  const offerType = String(formData.get("offerType") ?? "").trim().slice(0, 30) || null;
+  const region = String(formData.get("region") ?? "").trim().slice(0, 20) || null;
+  const requirementsRaw = formData
+    .getAll("requirements")
+    .map((v) => String(v))
+    .filter((v) => v in REQUIREMENTS);
+  const value = String(formData.get("value") ?? "").trim().slice(0, 60) || null;
+  const code = String(formData.get("code") ?? "").trim().slice(0, 120) || null;
+  const riskNote = String(formData.get("riskNote") ?? "").trim().slice(0, 300) || null;
+  const tags = joinTags(
+    String(formData.get("tags") ?? "")
+      .split(/[,，\n]+/)
+      .map((s) => s.trim()),
+  );
+  const stockRaw = String(formData.get("stockStatus") ?? "available");
+  const stockStatus = stockRaw in STOCK_STATUS ? stockRaw : "available";
+  const trustRaw = String(formData.get("trustLevel") ?? "").trim();
+  const trustLevel = ["tested", "official", "community"].includes(trustRaw) ? trustRaw : null;
+  const hasReferral = formData.get("hasReferral") === "on";
+
   return {
     title,
     summary: summary || null,
@@ -69,6 +92,17 @@ function readPostForm(formData: FormData) {
     isFeatured,
     isDraft,
     scheduledAt,
+    vendor,
+    offerType,
+    region,
+    requirements: requirementsRaw.length > 0 ? requirementsRaw.join(",") : null,
+    value,
+    code,
+    riskNote,
+    tags,
+    stockStatus,
+    trustLevel,
+    hasReferral,
   };
 }
 
@@ -90,6 +124,7 @@ export async function createPost(formData: FormData): Promise<void> {
       source: "official",
       isDisabled: false,
       publishedAt,
+      verifiedAt: now,
       createdAt: now,
       updatedAt: now,
     })
@@ -111,12 +146,39 @@ export async function updatePost(id: number, formData: FormData): Promise<void> 
   const data = readPostForm(formData);
   if (!data) return;
   const { scheduledAt, ...rest } = data;
-  const patch: Record<string, unknown> = { ...rest, updatedAt: new Date() };
+  const patch: Record<string, unknown> = {
+    ...rest,
+    verifiedAt: new Date(),
+    updatedAt: new Date(),
+  };
   if (scheduledAt) patch.publishedAt = scheduledAt;
   await db.update(posts).set(patch).where(eq(posts.id, id));
   await logAudit(session.username, "update_post", "post", id, data.title);
   revalidateAll();
   redirect("/admin/posts");
+}
+
+/** 确认线报仍有效：刷新最后核验时间 */
+export async function confirmPostValid(id: number): Promise<void> {
+  const session = await requireSession();
+  await db
+    .update(posts)
+    .set({ verifiedAt: new Date(), updatedAt: new Date() })
+    .where(eq(posts.id, id));
+  await logAudit(session.username, "confirm_valid", "post", id);
+  revalidateAll();
+}
+
+/** 设置库存状态：available | low | gone */
+export async function setPostStock(id: number, status: string): Promise<void> {
+  const session = await requireSession();
+  if (!(status in STOCK_STATUS)) return;
+  await db
+    .update(posts)
+    .set({ stockStatus: status, updatedAt: new Date() })
+    .where(eq(posts.id, id));
+  await logAudit(session.username, "set_stock", "post", id, status);
+  revalidateAll();
 }
 
 /** 草稿 / 定时线报立即上线 */
@@ -296,10 +358,20 @@ export async function approveSubmission(id: number): Promise<void> {
       categoryId: sub.categoryId,
       source: "community",
       ...schedule,
+      vendor: sub.vendor,
+      offerType: sub.offerType,
+      region: sub.region,
+      requirements: sub.requirements,
+      value: sub.value,
+      code: sub.code,
+      riskNote: sub.riskNote,
+      tags: sub.tags,
+      hasReferral: sub.hasReferral,
       isFeatured: false,
       isDisabled: false,
       isDraft: false,
       publishedAt: now,
+      verifiedAt: now,
       createdAt: now,
       updatedAt: now,
     })
@@ -373,6 +445,7 @@ export async function approveWithEdits(id: number, formData: FormData): Promise<
       source: "community",
       isDisabled: false,
       publishedAt: scheduledAt && scheduledAt > now ? scheduledAt : now,
+      verifiedAt: now,
       createdAt: now,
       updatedAt: now,
     })

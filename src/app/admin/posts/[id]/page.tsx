@@ -65,6 +65,17 @@ async function EditPostContent({ params }: { params: Promise<{ id: string }> }) 
               publishedAt: post.publishedAt,
               isFeatured: post.isFeatured,
               isDraft: post.isDraft,
+              vendor: post.vendor,
+              offerType: post.offerType,
+              region: post.region,
+              requirements: post.requirements ? post.requirements.split(",").filter(Boolean) : [],
+              value: post.value,
+              code: post.code,
+              riskNote: post.riskNote,
+              tags: post.tags,
+              stockStatus: post.stockStatus,
+              trustLevel: post.trustLevel,
+              hasReferral: post.hasReferral,
             }}
           />
         </div>

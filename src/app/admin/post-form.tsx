@@ -3,6 +3,14 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Category, PostValidity } from "@/lib/types";
 import { PostContent } from "@/components/post-content";
+import {
+  OFFER_TYPES,
+  REGIONS,
+  REQUIREMENTS,
+  STOCK_STATUS,
+  TRUST_LEVELS,
+  VENDORS,
+} from "@/lib/ai";
 
 export type PostFormDefaults = {
   title: string;
@@ -15,6 +23,17 @@ export type PostFormDefaults = {
   publishedAt: Date | null;
   isFeatured: boolean;
   isDraft: boolean;
+  vendor?: string | null;
+  offerType?: string | null;
+  region?: string | null;
+  requirements?: string[];
+  value?: string | null;
+  code?: string | null;
+  riskNote?: string | null;
+  tags?: string | null;
+  stockStatus?: string;
+  trustLevel?: string | null;
+  hasReferral?: boolean;
 };
 
 function toLocalInput(date: Date | null): string {
@@ -225,6 +244,129 @@ export function PostForm({
             className="field mt-1.5"
           />
         </div>
+        <details className="border border-line-strong bg-paper px-4 py-3" open={Boolean(defaults.vendor || defaults.offerType || defaults.value)}>
+          <summary className="cursor-pointer text-[14px] font-medium">
+            AI 大模型羊毛信息 <span className="font-normal text-ink-3">（选填）</span>
+          </summary>
+          <div className="mt-4 space-y-5">
+            <div className="grid gap-5 sm:grid-cols-3">
+              <div>
+                <label htmlFor="vendor" className="block text-[13px] font-medium">
+                  厂商 / 模型
+                </label>
+                <select id="vendor" name="vendor" defaultValue={defaults.vendor ?? ""} className="field mt-1.5">
+                  <option value="">不适用</option>
+                  {VENDORS.map((v) => (
+                    <option key={v} value={v}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="offerType" className="block text-[13px] font-medium">
+                  优惠类型
+                </label>
+                <select id="offerType" name="offerType" defaultValue={defaults.offerType ?? ""} className="field mt-1.5">
+                  <option value="">不适用</option>
+                  {Object.entries(OFFER_TYPES).map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="region" className="block text-[13px] font-medium">
+                  地区限制
+                </label>
+                <select id="region" name="region" defaultValue={defaults.region ?? ""} className="field mt-1.5">
+                  <option value="">不确定</option>
+                  {Object.entries(REGIONS).map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label htmlFor="value" className="block text-[13px] font-medium">
+                  额度 / 价值
+                </label>
+                <input id="value" name="value" maxLength={60} defaultValue={defaults.value ?? ""} placeholder="如：$5 API 赠金" className="field mt-1.5" />
+              </div>
+              <div>
+                <label htmlFor="code" className="block text-[13px] font-medium">
+                  兑换码 / 优惠码
+                </label>
+                <input id="code" name="code" maxLength={120} defaultValue={defaults.code ?? ""} className="field mt-1.5 font-mono text-[13px]" />
+              </div>
+            </div>
+            <fieldset>
+              <legend className="text-[13px] font-medium">参与门槛</legend>
+              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-[13px]">
+                {Object.entries(REQUIREMENTS).map(([k, v]) => (
+                  <label key={k} className="flex items-center gap-1.5">
+                    <input
+                      type="checkbox"
+                      name="requirements"
+                      value={k}
+                      defaultChecked={defaults.requirements?.includes(k)}
+                    />
+                    {v}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label htmlFor="tags" className="block text-[13px] font-medium">
+                  标签 <span className="font-normal text-ink-3">（逗号分隔）</span>
+                </label>
+                <input id="tags" name="tags" maxLength={100} defaultValue={defaults.tags ?? ""} placeholder="免费额度,API,学生" className="field mt-1.5" />
+              </div>
+              <div>
+                <label htmlFor="riskNote" className="block text-[13px] font-medium">
+                  风险提示
+                </label>
+                <input id="riskNote" name="riskNote" maxLength={300} defaultValue={defaults.riskNote ?? ""} placeholder="需绑卡、自动续费、可能封号" className="field mt-1.5" />
+              </div>
+            </div>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label htmlFor="stockStatus" className="block text-[13px] font-medium">
+                  库存状态
+                </label>
+                <select id="stockStatus" name="stockStatus" defaultValue={defaults.stockStatus ?? "available"} className="field mt-1.5">
+                  {Object.entries(STOCK_STATUS).map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="trustLevel" className="block text-[13px] font-medium">
+                  可信度
+                </label>
+                <select id="trustLevel" name="trustLevel" defaultValue={defaults.trustLevel ?? ""} className="field mt-1.5">
+                  <option value="">未标注</option>
+                  {Object.entries(TRUST_LEVELS).map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <label className="flex items-center gap-2 text-[13px]">
+              <input type="checkbox" name="hasReferral" defaultChecked={defaults.hasReferral} />
+              链接含邀请码 / 返利参数（前台会提示）
+            </label>
+          </div>
+        </details>
         <div>
           <label htmlFor="content" className="block text-[14px] font-medium">
             正文 <span className="font-normal text-ink-3">（按换行分段，建议写清「怎么薅 / 注意事项」）</span>

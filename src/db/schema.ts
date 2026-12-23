@@ -36,6 +36,27 @@ export const posts = sqliteTable("posts", {
   expiresAt: integer("expires_at", { mode: "timestamp" }),
   /** 手动标记失效的时间（一次性/长期线报结束时使用），保留存档 */
   endedAt: integer("ended_at", { mode: "timestamp" }),
+  /* ---- AI 大模型羊毛结构化字段（普通线报可留空） ---- */
+  vendor: text("vendor"),
+  offerType: text("offer_type"),
+  region: text("region"),
+  /** 门槛，逗号分隔：card,student,realname,invite,client */
+  requirements: text("requirements"),
+  /** 额度 / 价值，如「$5 赠金」 */
+  value: text("value"),
+  /** 兑换码 / 优惠码 */
+  code: text("code"),
+  riskNote: text("risk_note"),
+  /** 通用标签，逗号分隔 */
+  tags: text("tags"),
+  /** 库存状态：available | low | gone */
+  stockStatus: text("stock_status").notNull().default("available"),
+  /** 最后核验时间 */
+  verifiedAt: integer("verified_at", { mode: "timestamp" }),
+  /** 可信度：tested | official | community */
+  trustLevel: text("trust_level"),
+  /** 是否含邀请码 / 返利链接 */
+  hasReferral: integer("has_referral", { mode: "boolean" }).notNull().default(false),
   createdAt: integer("created_at", { mode: "timestamp" })
     .notNull()
     .default(sql`(unixepoch())`),
@@ -59,6 +80,15 @@ export const submissions = sqliteTable("submissions", {
   validity: text("validity", { enum: ["timed", "longterm", "oneshot"] })
     .notNull()
     .default("timed"),
+  vendor: text("vendor"),
+  offerType: text("offer_type"),
+  region: text("region"),
+  requirements: text("requirements"),
+  value: text("value"),
+  code: text("code"),
+  riskNote: text("risk_note"),
+  tags: text("tags"),
+  hasReferral: integer("has_referral", { mode: "boolean" }).notNull().default(false),
   status: text("status", { enum: ["pending", "approved", "rejected"] })
     .notNull()
     .default("pending"),

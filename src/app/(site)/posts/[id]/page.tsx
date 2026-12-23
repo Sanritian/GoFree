@@ -12,6 +12,15 @@ import { formatTime } from "@/components/format";
 import { DetailSkeleton } from "@/components/skeleton";
 import { MaintenanceScreen } from "@/components/maintenance";
 import { getSettings } from "@/lib/settings";
+import { CopyCodeButton } from "@/components/copy-code";
+import {
+  labelOf,
+  OFFER_TYPES,
+  REGIONS,
+  REQUIREMENTS,
+  STOCK_STATUS,
+  TRUST_LEVELS,
+} from "@/lib/ai";
 
 type Params = Promise<{ id: string }>;
 
@@ -103,10 +112,28 @@ async function PostContentWrapper({ params }: { params: Params }) {
 
         <div className="mt-4 flex flex-wrap items-center gap-x-1.5 gap-y-1">
           <span className="tag">{post.categoryName}</span>
+          {post.vendor && <span className="tag border-ink/40 text-ink">{post.vendor}</span>}
+          {post.value && (
+            <span className="tag border-brand/40 bg-brand-soft text-brand-dark">{post.value}</span>
+          )}
           <SourceTag source={post.source} />
           <VerifiedMark />
           <span className="tag">{VALIDITY_LABEL[post.validity]}</span>
+          {post.hasReferral && <span className="tag border-warn/50 text-warn">含邀请码</span>}
         </div>
+        {post.tags.length > 0 && (
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {post.tags.map((t) => (
+              <Link
+                key={t}
+                href={`/?tag=${encodeURIComponent(t)}`}
+                className="text-[12px] text-ink-3 hover:text-brand"
+              >
+                #{t}
+              </Link>
+            ))}
+          </div>
+        )}
 
         <h1 className="mt-2 text-[22px] font-bold leading-[1.35] sm:text-[26px]">
           {post.title}
@@ -114,6 +141,9 @@ async function PostContentWrapper({ params }: { params: Params }) {
         <p className="mt-2 text-[12px] tabular-nums text-ink-3">
           发布 {formatTime(post.publishedAt)} · 人工审核
           {post.source === "community" ? " · 来自网友提交" : ""}
+          {post.verifiedAt
+            ? ` · 最后核验 ${post.verifiedAt.toLocaleString("zh-CN", { timeZone: "Asia/Shanghai", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}`
+            : ""}
         </p>
 
         {/* 已失效提示 */}
@@ -126,6 +156,31 @@ async function PostContentWrapper({ params }: { params: Params }) {
             >
               反馈纠错 →
             </Link>
+          </div>
+        )}
+        {!expired && post.stockStatus === "gone" && (
+          <div className="mt-4 border border-line bg-dead-soft px-4 py-2.5 text-[13px] text-ink-2">
+            这条线报的名额已抢光，以下内容仅作参考，后续可能补货。
+          </div>
+        )}
+        {post.hasReferral && (
+          <div className="mt-4 border border-warn/30 bg-warn-soft px-4 py-2.5 text-[13px] text-ink-2">
+            注意：本条链接包含邀请码 / 返利参数，通过链接注册可能给分享者带来奖励，不影响你的权益。
+          </div>
+        )}
+        {post.code && (
+          <div className="mt-4 flex flex-wrap items-center gap-3 border border-ink/20 bg-surface px-4 py-3">
+            <span className="text-[12px] text-ink-3">兑换码 / 优惠码</span>
+            <code className="font-mono text-[15px] font-semibold tracking-wide text-ink">
+              {post.code}
+            </code>
+            <CopyCodeButton code={post.code} />
+          </div>
+        )}
+        {post.riskNote && (
+          <div className="mt-4 border-l-4 border-brand bg-brand-soft px-4 py-3">
+            <p className="text-[11px] font-semibold tracking-[0.15em] text-brand-dark">风险提示</p>
+            <p className="mt-1 text-[14px] leading-[1.7] text-ink">{post.riskNote}</p>
           </div>
         )}
 
@@ -271,6 +326,14 @@ function ActionCard({
     categoryName: string;
     url: string;
     expiresAt: Date | null;
+    vendor: string | null;
+    offerType: string | null;
+    region: string | null;
+    requirements: string[];
+    value: string | null;
+    stockStatus: string;
+    trustLevel: string | null;
+    verifiedAt: Date | null;
   };
   hostname: string;
   expired: boolean;
@@ -334,6 +397,66 @@ function ActionCard({
           <dt className="text-ink-3">审核状态</dt>
           <dd className="text-ok">已人工审核</dd>
         </div>
+        {post.vendor && (
+          <div className="flex justify-between gap-3">
+            <dt className="text-ink-3">厂商 / 模型</dt>
+            <dd className="text-ink">{post.vendor}</dd>
+          </div>
+        )}
+        {post.offerType && (
+          <div className="flex justify-between gap-3">
+            <dt className="text-ink-3">优惠类型</dt>
+            <dd className="text-ink">{labelOf(OFFER_TYPES, post.offerType)}</dd>
+          </div>
+        )}
+        {post.value && (
+          <div className="flex justify-between gap-3">
+            <dt className="text-ink-3">额度 / 价值</dt>
+            <dd className="text-ink">{post.value}</dd>
+          </div>
+        )}
+        {post.region && (
+          <div className="flex justify-between gap-3">
+            <dt className="text-ink-3">地区</dt>
+            <dd className="text-ink">{labelOf(REGIONS, post.region)}</dd>
+          </div>
+        )}
+        {post.requirements.length > 0 && (
+          <div className="flex justify-between gap-3">
+            <dt className="text-ink-3">参与门槛</dt>
+            <dd className="text-right text-ink">
+              {post.requirements.map((r) => labelOf(REQUIREMENTS, r)).join("、")}
+            </dd>
+          </div>
+        )}
+        {post.trustLevel && (
+          <div className="flex justify-between gap-3">
+            <dt className="text-ink-3">可信度</dt>
+            <dd className="text-ink">{labelOf(TRUST_LEVELS, post.trustLevel)}</dd>
+          </div>
+        )}
+        {post.verifiedAt && (
+          <div className="flex justify-between gap-3">
+            <dt className="text-ink-3">最后核验</dt>
+            <dd className="font-mono text-[12px] tabular-nums text-ink">
+              {post.verifiedAt.toLocaleString("zh-CN", {
+                timeZone: "Asia/Shanghai",
+                month: "numeric",
+                day: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
+            </dd>
+          </div>
+        )}
+        {post.stockStatus !== "available" && (
+          <div className="flex justify-between gap-3">
+            <dt className="text-ink-3">库存状态</dt>
+            <dd className={post.stockStatus === "gone" ? "text-dead" : "text-warn"}>
+              {labelOf(STOCK_STATUS, post.stockStatus)}
+            </dd>
+          </div>
+        )}
       </dl>
 
       <div className="mt-4 space-y-2 border-t border-line pt-3">

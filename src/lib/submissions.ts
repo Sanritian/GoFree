@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { categories } from "@/db/schema";
 import { containsBlockedKeyword, getBlocklist, isBlockedHost } from "./blocklist";
+import { REQUIREMENTS } from "./ai";
 
 export type SubmissionValidity = "timed" | "longterm" | "oneshot";
 
@@ -13,6 +14,15 @@ export type CreateSubmissionInput = {
   nickname?: string;
   contact?: string;
   validity?: SubmissionValidity;
+  vendor?: string;
+  offerType?: string;
+  region?: string;
+  requirements?: string[];
+  value?: string;
+  code?: string;
+  riskNote?: string;
+  tags?: string[];
+  hasReferral?: boolean;
 };
 
 export type ValidationResult =
@@ -43,6 +53,28 @@ export async function validateSubmission(input: unknown): Promise<ValidationResu
   const rawValidity = str(raw.validity);
   const validity: SubmissionValidity =
     rawValidity === "longterm" || rawValidity === "oneshot" ? rawValidity : "timed";
+
+  const vendor = str(raw.vendor).slice(0, 40) || undefined;
+  const offerType = str(raw.offerType).slice(0, 30) || undefined;
+  const region = str(raw.region).slice(0, 20) || undefined;
+  const value = str(raw.value).slice(0, 60) || undefined;
+  const code = str(raw.code).slice(0, 120) || undefined;
+  const riskNote = str(raw.riskNote).slice(0, 300) || undefined;
+  const requirements = Array.isArray(raw.requirements)
+    ? raw.requirements
+        .filter((x): x is string => typeof x === "string")
+        .map((x) => x.trim())
+        .filter((x) => x in REQUIREMENTS)
+        .slice(0, 6)
+    : [];
+  const tags = Array.isArray(raw.tags)
+    ? raw.tags
+        .filter((x): x is string => typeof x === "string")
+        .map((x) => x.trim())
+        .filter(Boolean)
+        .slice(0, 10)
+    : [];
+  const hasReferral = raw.hasReferral === true;
 
   if (title.length < 1 || title.length > 80) {
     return { ok: false, error: "标题需为 1–80 个字" };
@@ -97,6 +129,15 @@ export async function validateSubmission(input: unknown): Promise<ValidationResu
       nickname: nickname || undefined,
       contact: contact || undefined,
       validity,
+      vendor,
+      offerType,
+      region,
+      requirements,
+      value,
+      code,
+      riskNote,
+      tags,
+      hasReferral,
       categoryId: cat[0].id,
     },
   };

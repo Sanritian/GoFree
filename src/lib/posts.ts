@@ -2,6 +2,7 @@ import { and, desc, eq, gt, isNull, like, lte, or } from "drizzle-orm";
 import { db } from "@/db";
 import { categories, posts } from "@/db/schema";
 import type { PostSource, PostValidity, PostWithCategory } from "./types";
+import { parseRequirements, parseTags } from "./ai";
 
 const baseColumns = {
   id: posts.id,
@@ -18,6 +19,18 @@ const baseColumns = {
   publishedAt: posts.publishedAt,
   expiresAt: posts.expiresAt,
   endedAt: posts.endedAt,
+  vendor: posts.vendor,
+  offerType: posts.offerType,
+  region: posts.region,
+  requirements: posts.requirements,
+  value: posts.value,
+  code: posts.code,
+  riskNote: posts.riskNote,
+  tags: posts.tags,
+  stockStatus: posts.stockStatus,
+  verifiedAt: posts.verifiedAt,
+  trustLevel: posts.trustLevel,
+  hasReferral: posts.hasReferral,
 };
 
 type Row = {
@@ -35,6 +48,18 @@ type Row = {
   publishedAt: Date;
   expiresAt: Date | null;
   endedAt: Date | null;
+  vendor: string | null;
+  offerType: string | null;
+  region: string | null;
+  requirements: string | null;
+  value: string | null;
+  code: string | null;
+  riskNote: string | null;
+  tags: string | null;
+  stockStatus: string;
+  verifiedAt: Date | null;
+  trustLevel: string | null;
+  hasReferral: boolean;
 };
 
 function toPost(row: Row, now: Date): PostWithCategory {
@@ -42,14 +67,17 @@ function toPost(row: Row, now: Date): PostWithCategory {
     row.validity === "timed" &&
     row.expiresAt !== null &&
     row.expiresAt.getTime() <= now.getTime();
+  const { requirements, tags, ...rest } = row;
   return {
-    ...row,
+    ...rest,
     source: row.source === "community" ? "community" : "official",
     validity:
       row.validity === "longterm" || row.validity === "oneshot"
         ? row.validity
         : "timed",
     isExpired: row.endedAt !== null || expiredByTime,
+    requirements: parseRequirements(requirements),
+    tags: parseTags(tags),
   };
 }
 
@@ -59,6 +87,10 @@ export async function getPublishedPosts(opts?: {
   includeExpired?: boolean;
   q?: string;
   limit?: number;
+  vendor?: string;
+  tag?: string;
+  region?: string;
+  offerType?: string;
 }): Promise<PostWithCategory[]> {
   const now = new Date();
   const conditions = [
@@ -70,6 +102,19 @@ export async function getPublishedPosts(opts?: {
   if (opts?.categorySlug) {
     conditions.push(eq(categories.slug, opts.categorySlug));
   }
+  if (opts?.vendor) {
+    conditions.push(eq(posts.vendor, opts.vendor));
+  }
+  if (opts?.region) {
+    conditions.push(eq(posts.region, opts.region));
+  }
+  if (opts?.offerType) {
+    conditions.push(eq(posts.offerType, opts.offerType));
+  }
+  if (opts?.tag) {
+    const escapedTag = opts.tag.replace(/[%_\\]/g, (m) => `\\${m}`);
+    conditions.push(like(posts.tags, `%${escapedTag}%`));
+  }
   const q = opts?.q?.trim();
   if (q) {
     const escaped = q.replace(/[%_\\]/g, (m) => `\\${m}`);
@@ -79,6 +124,9 @@ export async function getPublishedPosts(opts?: {
         like(posts.title, pattern),
         like(posts.summary, pattern),
         like(posts.content, pattern),
+        like(posts.vendor, pattern),
+        like(posts.tags, pattern),
+        like(posts.value, pattern),
       )!,
     );
   }

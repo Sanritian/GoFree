@@ -5,6 +5,7 @@ import Link from "next/link";
 import { createSubmission } from "@/app/actions/submissions";
 import type { Category } from "@/lib/types";
 import { toast } from "./toast";
+import { OFFER_TYPES, REGIONS, REQUIREMENTS, VENDORS } from "@/lib/ai";
 
 type SubmitState = { ok: boolean; error?: string; id?: number } | null;
 
@@ -67,6 +68,18 @@ function SubmitFormInner({
         content: String(formData.get("content") ?? "").trim(),
         nickname: String(formData.get("nickname") ?? "").trim(),
         contact: String(formData.get("contact") ?? "").trim(),
+        vendor: String(formData.get("vendor") ?? "").trim(),
+        offerType: String(formData.get("offerType") ?? "").trim(),
+        region: String(formData.get("region") ?? "").trim(),
+        requirements: formData.getAll("requirements").map((v) => String(v)),
+        value: String(formData.get("value") ?? "").trim(),
+        code: String(formData.get("code") ?? "").trim(),
+        riskNote: String(formData.get("riskNote") ?? "").trim(),
+        tags: String(formData.get("tags") ?? "")
+          .split(/[,，\n]+/)
+          .map((s) => s.trim())
+          .filter(Boolean),
+        hasReferral: formData.get("hasReferral") === "on",
       };
       const honeypot = String(formData.get("website") ?? "");
       const res = await createSubmission(input, honeypot, startedAt.current);
@@ -210,6 +223,122 @@ function SubmitFormInner({
           className="field mt-1.5 resize-y"
         />
       </div>
+
+      <details className="border border-line-strong bg-surface px-4 py-3">
+        <summary className="cursor-pointer text-[14px] font-medium">
+          AI 大模型羊毛信息 <span className="font-normal text-ink-3">（选填，AI 类线报建议填写）</span>
+        </summary>
+        <div className="mt-4 space-y-5">
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label htmlFor="vendor" className="block text-[13px] font-medium">
+                厂商 / 模型
+              </label>
+              <select id="vendor" name="vendor" defaultValue="" className="field mt-1.5">
+                <option value="">不适用 / 不确定</option>
+                {VENDORS.map((v) => (
+                  <option key={v} value={v}>
+                    {v}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="offerType" className="block text-[13px] font-medium">
+                优惠类型
+              </label>
+              <select id="offerType" name="offerType" defaultValue="" className="field mt-1.5">
+                <option value="">不适用 / 不确定</option>
+                {Object.entries(OFFER_TYPES).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label htmlFor="region" className="block text-[13px] font-medium">
+                地区限制
+              </label>
+              <select id="region" name="region" defaultValue="" className="field mt-1.5">
+                <option value="">不确定</option>
+                {Object.entries(REGIONS).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="value" className="block text-[13px] font-medium">
+                额度 / 价值
+              </label>
+              <input
+                id="value"
+                name="value"
+                maxLength={60}
+                placeholder="如：$5 API 赠金 / 100 万 tokens"
+                className="field mt-1.5"
+              />
+            </div>
+          </div>
+          <fieldset>
+            <legend className="text-[13px] font-medium">参与门槛</legend>
+            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-[13px]">
+              {Object.entries(REQUIREMENTS).map(([k, v]) => (
+                <label key={k} className="flex items-center gap-1.5">
+                  <input type="checkbox" name="requirements" value={k} />
+                  {v}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label htmlFor="code" className="block text-[13px] font-medium">
+                兑换码 / 优惠码
+              </label>
+              <input
+                id="code"
+                name="code"
+                maxLength={120}
+                placeholder="没有可不填"
+                className="field mt-1.5 font-mono text-[13px]"
+              />
+            </div>
+            <div>
+              <label htmlFor="tags" className="block text-[13px] font-medium">
+                标签 <span className="font-normal text-ink-3">（逗号分隔）</span>
+              </label>
+              <input
+                id="tags"
+                name="tags"
+                maxLength={100}
+                placeholder="如：免费额度,API,学生"
+                className="field mt-1.5"
+              />
+            </div>
+          </div>
+          <div>
+            <label htmlFor="riskNote" className="block text-[13px] font-medium">
+              风险提示
+            </label>
+            <input
+              id="riskNote"
+              name="riskNote"
+              maxLength={300}
+              placeholder="如：需绑卡、自动续费、可能封号、数据可能用于训练"
+              className="field mt-1.5"
+            />
+          </div>
+          <label className="flex items-center gap-2 text-[13px]">
+            <input type="checkbox" name="hasReferral" />
+            链接含邀请码 / 返利参数
+          </label>
+        </div>
+      </details>
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div>

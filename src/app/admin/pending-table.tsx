@@ -22,6 +22,9 @@ export type PendingItem = {
   ip: string;
   categoryName: string;
   validityLabel: string;
+  vendor: string | null;
+  offerTypeLabel: string;
+  value: string | null;
   dupReason?: string;
 };
 
@@ -222,6 +225,9 @@ export function PendingTable({
                   <td className="whitespace-nowrap px-3 py-3">
                     <span className="tag">{s.categoryName}</span>{" "}
                     <span className="tag">{s.validityLabel}</span>
+                    {s.vendor && <span className="tag ml-1">{s.vendor}</span>}
+                    {s.offerTypeLabel && <span className="tag ml-1">{s.offerTypeLabel}</span>}
+                    {s.value && <span className="tag ml-1">{s.value}</span>}
                   </td>
                   <td className="px-3 py-3 text-[12px] text-ink-2">
                     <div>{s.nickname ?? "匿名网友"}</div>
@@ -308,6 +314,9 @@ export function PendingTable({
                 <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                   <span className="tag">{s.categoryName}</span>
                   <span className="tag">{s.validityLabel}</span>
+                  {s.vendor && <span className="tag">{s.vendor}</span>}
+                  {s.offerTypeLabel && <span className="tag">{s.offerTypeLabel}</span>}
+                  {s.value && <span className="tag">{s.value}</span>}
                   <span className="text-[12px] tabular-nums text-ink-3">{s.createdAtLabel}</span>
                 </div>
                 {s.content && (
