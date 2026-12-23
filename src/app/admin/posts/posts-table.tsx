@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import {
   batchDeletePosts,
@@ -68,7 +68,27 @@ export function PostsTable({
 }) {
   const [checked, setChecked] = useState<Set<number>>(new Set());
   const [batchCat, setBatchCat] = useState<string>("");
+  const [openMenu, setOpenMenu] = useState<number | null>(null);
   const [pending, startTransition] = useTransition();
+
+  // 点击页面其它地方 / 按 Esc 关闭行内「更多」菜单
+  useEffect(() => {
+    if (openMenu === null) return;
+    const onDown = (e: MouseEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t?.closest(`[data-row-menu="${openMenu}"]`)) return;
+      setOpenMenu(null);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenMenu(null);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [openMenu]);
 
   const ids = rows.map((r) => r.id);
   const checkedIds = [...checked].filter((id) => ids.includes(id));
@@ -100,6 +120,48 @@ export function PostsTable({
   const batch = (fn: (list: number[]) => Promise<void>, message: string) => {
     if (checkedIds.length === 0) return;
     run(() => fn(checkedIds), message, () => setChecked(new Set()));
+  };
+
+  const rowMenuItems = (p: PostRowView) => {
+    const items: { label: string; danger?: boolean; onClick: () => void }[] = [];
+    if (p.isDraft || p.scheduled) {
+      items.push({
+        label: "立即上线",
+        onClick: () => run(() => publishPostNow(p.id), "已立即上线"),
+      });
+    }
+    items.push({
+      label: "确认有效",
+      onClick: () => run(() => confirmPostValid(p.id), "已刷新最后核验时间"),
+    });
+    if (p.validity !== "timed") {
+      items.push({
+        label: p.isExpired ? "恢复有效" : "标记失效",
+        onClick: () =>
+          run(
+            () => setPostEnded(p.id, !p.isExpired),
+            p.isExpired ? "已恢复有效" : "已标记失效",
+          ),
+      });
+    }
+    items.push({
+      label: p.isDisabled ? "恢复上线" : "下线",
+      onClick: () =>
+        run(
+          () => setPostDisabled(p.id, !p.isDisabled),
+          p.isDisabled ? "已恢复上线" : "已下线",
+        ),
+    });
+    items.push({
+      label: "删除",
+      danger: true,
+      onClick: () => {
+        if (window.confirm(`确定删除「${p.title}」？将移入回收站，可恢复。`)) {
+          run(() => deletePost(p.id), "已移入回收站");
+        }
+      },
+    });
+    return items;
   };
 
   const rowActions = (p: PostRowView) => (
@@ -342,9 +404,76 @@ export function PostsTable({
                         <span className={`status ${st.cls}`}>{st.label}</span>
                       </td>
                       <td className="px-3 py-3">
-                        <div className="flex flex-wrap items-center gap-2 [&_a]:shrink-0 [&_button]:shrink-0 [&_form]:shrink-0">
-                          {rowActions(p)}
-                        </div>
+                        {inTrash ? (
+                          <div className="flex flex-nowrap items-center gap-1.5">
+                            <button
+                              type="button"
+                              disabled={pending}
+                              className={BTN}
+                              onClick={() => run(() => restorePost(p.id), "已恢复")}
+                            >
+                              恢复
+                            </button>
+                            <button
+                              type="button"
+                              disabled={pending}
+                              className={BTN_DANGER}
+                              onClick={() => {
+                                if (window.confirm(`彻底删除「${p.title}」？此操作不可恢复。`)) {
+                                  run(() => purgePost(p.id), "已彻底删除");
+                                }
+                              }}
+                            >
+                              彻底删除
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="flex flex-nowrap items-center gap-1.5">
+                            <Link
+                              href={`/admin/posts/${p.id}`}
+                              className={`${BTN} inline-flex items-center`}
+                            >
+                              编辑
+                            </Link>
+                            <div className="relative" data-row-menu={p.id}>
+                              <button
+                                type="button"
+                                aria-haspopup="menu"
+                                aria-expanded={openMenu === p.id}
+                                onClick={() =>
+                                  setOpenMenu(openMenu === p.id ? null : p.id)
+                                }
+                                className={BTN}
+                              >
+                                更多 ▾
+                              </button>
+                              {openMenu === p.id && (
+                                <div
+                                  role="menu"
+                                  className="absolute right-0 top-full z-30 mt-1 w-36 border border-line-strong bg-surface py-1 shadow-[0_8px_24px_rgba(23,24,26,.12)]"
+                                >
+                                  {rowMenuItems(p).map((item) => (
+                                    <button
+                                      key={item.label}
+                                      type="button"
+                                      role="menuitem"
+                                      disabled={pending}
+                                      onClick={() => {
+                                        setOpenMenu(null);
+                                        item.onClick();
+                                      }}
+                                      className={`block w-full px-3 py-1.5 text-left text-[12px] transition-colors hover:bg-paper disabled:opacity-50 ${
+                                        item.danger ? "text-brand-dark" : "text-ink"
+                                      }`}
+                                    >
+                                      {item.label}
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        )}
                       </td>
                     </tr>
                   );
