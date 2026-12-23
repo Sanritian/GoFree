@@ -18,7 +18,6 @@ export type PostFormDefaults = {
   isDraft: boolean;
   vendor?: string | null;
   offerType?: string | null;
-  region?: string | null;
   requirements?: string[];
   value?: string | null;
   code?: string | null;
@@ -268,19 +267,6 @@ export function PostForm({
                   maxLength={30}
                   defaultValue={defaults.offerType ?? ""}
                   placeholder="如 免费额度、首年免费"
-                  className="field mt-1.5"
-                />
-              </div>
-              <div>
-                <label htmlFor="region" className="block text-[13px] font-medium">
-                  地区限制
-                </label>
-                <input
-                  id="region"
-                  name="region"
-                  maxLength={20}
-                  defaultValue={defaults.region ?? ""}
-                  placeholder="如 国内可用、仅海外"
                   className="field mt-1.5"
                 />
               </div>

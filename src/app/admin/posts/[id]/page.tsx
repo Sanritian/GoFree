@@ -67,7 +67,6 @@ async function EditPostContent({ params }: { params: Promise<{ id: string }> }) 
               isDraft: post.isDraft,
               vendor: post.vendor,
               offerType: post.offerType,
-              region: post.region,
               requirements: post.requirements ? post.requirements.split(",").filter(Boolean) : [],
               value: post.value,
               code: post.code,

@@ -43,6 +43,13 @@
       "when": 1798023982053,
       "tag": "0005_white_sandman",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1798028650972,
+      "tag": "0006_gray_zeigeist",
+      "breakpoints": true
     }
   ]
 }

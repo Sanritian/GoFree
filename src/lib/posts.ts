@@ -21,7 +21,6 @@ const baseColumns = {
   endedAt: posts.endedAt,
   vendor: posts.vendor,
   offerType: posts.offerType,
-  region: posts.region,
   requirements: posts.requirements,
   value: posts.value,
   code: posts.code,
@@ -52,7 +51,6 @@ type Row = {
   endedAt: Date | null;
   vendor: string | null;
   offerType: string | null;
-  region: string | null;
   requirements: string | null;
   value: string | null;
   code: string | null;
@@ -93,7 +91,6 @@ export async function getPublishedPosts(opts?: {
   limit?: number;
   vendor?: string;
   tag?: string;
-  region?: string;
   offerType?: string;
   suffix?: string;
 }): Promise<PostWithCategory[]> {
@@ -109,9 +106,6 @@ export async function getPublishedPosts(opts?: {
   }
   if (opts?.vendor) {
     conditions.push(eq(posts.vendor, opts.vendor));
-  }
-  if (opts?.region) {
-    conditions.push(eq(posts.region, opts.region));
   }
   if (opts?.offerType) {
     conditions.push(eq(posts.offerType, opts.offerType));

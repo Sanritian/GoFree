@@ -40,7 +40,6 @@ export async function GET(request: Request) {
           isDraft: posts.isDraft,
           vendor: posts.vendor,
           offerType: posts.offerType,
-          region: posts.region,
           requirements: posts.requirements,
           value: posts.value,
           code: posts.code,
@@ -178,7 +177,6 @@ export async function GET(request: Request) {
       isDraft: posts.isDraft,
       vendor: posts.vendor,
       offerType: posts.offerType,
-      region: posts.region,
       value: posts.value,
       tags: posts.tags,
       stockStatus: posts.stockStatus,
@@ -194,7 +192,7 @@ export async function GET(request: Request) {
     .orderBy(desc(posts.publishedAt));
 
   const csv = toCsv(
-    ["id", "title", "summary", "url", "category", "source", "validity", "isFeatured", "isDisabled", "isDraft", "vendor", "offerType", "region", "value", "tags", "stockStatus", "suffix", "renewalPrice", "publishedAt", "expiresAt", "endedAt", "deletedAt"],
+    ["id", "title", "summary", "url", "category", "source", "validity", "isFeatured", "isDisabled", "isDraft", "vendor", "offerType", "value", "tags", "stockStatus", "suffix", "renewalPrice", "publishedAt", "expiresAt", "endedAt", "deletedAt"],
     postRows.map((p) => [
       p.id,
       p.title,
@@ -208,7 +206,6 @@ export async function GET(request: Request) {
       p.isDraft,
       p.vendor ?? "",
       p.offerType ?? "",
-      p.region ?? "",
       p.value ?? "",
       p.tags ?? "",
       p.stockStatus,

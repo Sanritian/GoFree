@@ -69,7 +69,6 @@ function SubmitFormInner({
         contact: String(formData.get("contact") ?? "").trim(),
         vendor: String(formData.get("vendor") ?? "").trim(),
         offerType: String(formData.get("offerType") ?? "").trim(),
-        region: String(formData.get("region") ?? "").trim(),
         requirements: String(formData.get("requirements") ?? "")
           .split(/[,，]+/)
           .map((s) => s.trim())
@@ -259,31 +258,17 @@ function SubmitFormInner({
               />
             </div>
           </div>
-          <div className="grid gap-5 sm:grid-cols-2">
-            <div>
-              <label htmlFor="region" className="block text-[13px] font-medium">
-                地区限制
-              </label>
-              <input
-                id="region"
-                name="region"
-                maxLength={20}
-                placeholder="如 国内可用、仅海外"
-                className="field mt-1.5"
-              />
-            </div>
-            <div>
-              <label htmlFor="value" className="block text-[13px] font-medium">
-                额度 / 价值
-              </label>
-              <input
-                id="value"
-                name="value"
-                maxLength={60}
-                placeholder="如：$5 API 赠金 / 100 万 tokens"
-                className="field mt-1.5"
-              />
-            </div>
+          <div>
+            <label htmlFor="value" className="block text-[13px] font-medium">
+              额度 / 价值
+            </label>
+            <input
+              id="value"
+              name="value"
+              maxLength={60}
+              placeholder="如：$5 API 赠金 / 100 万 tokens"
+              className="field mt-1.5"
+            />
           </div>
           <div>
             <label htmlFor="requirements" className="block text-[13px] font-medium">

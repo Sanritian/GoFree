@@ -76,7 +76,6 @@ async function EditSubmissionContent({
               isDraft: false,
               vendor: sub.vendor,
               offerType: sub.offerType,
-              region: sub.region,
               requirements: sub.requirements ? sub.requirements.split(",").filter(Boolean) : [],
               value: sub.value,
               code: sub.code,

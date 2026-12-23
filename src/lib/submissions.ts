@@ -15,7 +15,6 @@ export type CreateSubmissionInput = {
   validity?: SubmissionValidity;
   vendor?: string;
   offerType?: string;
-  region?: string;
   requirements?: string[];
   value?: string;
   code?: string;
@@ -57,7 +56,6 @@ export async function validateSubmission(input: unknown): Promise<ValidationResu
 
   const vendor = str(raw.vendor).slice(0, 40) || undefined;
   const offerType = str(raw.offerType).slice(0, 30) || undefined;
-  const region = str(raw.region).slice(0, 20) || undefined;
   const value = str(raw.value).slice(0, 60) || undefined;
   const code = str(raw.code).slice(0, 120) || undefined;
   const riskNote = str(raw.riskNote).slice(0, 300) || undefined;
@@ -135,7 +133,6 @@ export async function validateSubmission(input: unknown): Promise<ValidationResu
       validity,
       vendor,
       offerType,
-      region,
       requirements,
       value,
       code,

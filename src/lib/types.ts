@@ -22,7 +22,6 @@ export type PostWithCategory = {
   /* ---- AI 大模型羊毛结构化字段 ---- */
   vendor: string | null;
   offerType: string | null;
-  region: string | null;
   requirements: string[];
   value: string | null;
   code: string | null;

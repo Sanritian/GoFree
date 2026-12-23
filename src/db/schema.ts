@@ -39,7 +39,6 @@ export const posts = sqliteTable("posts", {
   /* ---- AI 大模型羊毛结构化字段（普通线报可留空） ---- */
   vendor: text("vendor"),
   offerType: text("offer_type"),
-  region: text("region"),
   /** 门槛，逗号分隔：card,student,realname,invite,client */
   requirements: text("requirements"),
   /** 额度 / 价值，如「$5 赠金」 */
@@ -86,7 +85,6 @@ export const submissions = sqliteTable("submissions", {
     .default("timed"),
   vendor: text("vendor"),
   offerType: text("offer_type"),
-  region: text("region"),
   requirements: text("requirements"),
   value: text("value"),
   code: text("code"),

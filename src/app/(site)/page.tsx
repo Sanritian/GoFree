@@ -40,7 +40,6 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
   const q = firstParam(sp.q);
   const vendor = firstParam(sp.vendor) || undefined;
   const offerType = firstParam(sp.type) || undefined;
-  const region = firstParam(sp.region) || undefined;
   const tag = firstParam(sp.tag) || undefined;
   const suffix = firstParam(sp.suffix) || undefined;
   const pageRaw = Number(firstParam(sp.page));
@@ -54,7 +53,6 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
       q: q || undefined,
       vendor,
       offerType,
-      region,
       tag,
       suffix,
       limit: page * PAGE_SIZE + 1,
@@ -82,14 +80,13 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
     if (q) params.set("q", q);
     if (vendor) params.set("vendor", vendor);
     if (offerType) params.set("type", offerType);
-    if (region) params.set("region", region);
     if (tag) params.set("tag", tag);
     if (suffix) params.set("suffix", suffix);
     if (n > 1) params.set("page", String(n));
     const qs = params.toString();
     return qs ? `/?${qs}` : "/";
   };
-  const hasAiFilter = Boolean(vendor || offerType || region || tag || suffix);
+  const hasAiFilter = Boolean(vendor || offerType || tag || suffix);
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-5 sm:py-8 lg:grid lg:grid-cols-12 lg:gap-10">
@@ -116,14 +113,6 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
             placeholder="优惠类型"
             aria-label="按优惠类型筛选"
             className="field h-9 w-32"
-          />
-          <input
-            type="text"
-            name="region"
-            defaultValue={region ?? ""}
-            placeholder="地区"
-            aria-label="按地区筛选"
-            className="field h-9 w-24"
           />
           <input
             type="text"

@@ -63,7 +63,6 @@ function readPostForm(formData: FormData) {
 
   const vendor = String(formData.get("vendor") ?? "").trim().slice(0, 40) || null;
   const offerType = String(formData.get("offerType") ?? "").trim().slice(0, 30) || null;
-  const region = String(formData.get("region") ?? "").trim().slice(0, 20) || null;
   const requirementsRaw = parseList(
     formData
       .getAll("requirements")
@@ -99,7 +98,6 @@ function readPostForm(formData: FormData) {
     scheduledAt,
     vendor,
     offerType,
-    region,
     requirements: requirementsRaw.length > 0 ? requirementsRaw.join(",") : null,
     value,
     code,
@@ -367,7 +365,6 @@ export async function approveSubmission(id: number): Promise<void> {
       ...schedule,
       vendor: sub.vendor,
       offerType: sub.offerType,
-      region: sub.region,
       requirements: sub.requirements,
       value: sub.value,
       code: sub.code,

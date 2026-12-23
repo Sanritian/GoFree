@@ -324,7 +324,6 @@ function ActionCard({
     expiresAt: Date | null;
     vendor: string | null;
     offerType: string | null;
-    region: string | null;
     requirements: string[];
     value: string | null;
     stockStatus: string;
@@ -423,12 +422,6 @@ function ActionCard({
           <div className="flex justify-between gap-3">
             <dt className="text-ink-3">续费价格</dt>
             <dd className="text-right text-ink">{post.renewalPrice}</dd>
-          </div>
-        )}
-        {post.region && (
-          <div className="flex justify-between gap-3">
-            <dt className="text-ink-3">地区</dt>
-            <dd className="text-ink">{post.region}</dd>
           </div>
         )}
         {post.requirements.length > 0 && (

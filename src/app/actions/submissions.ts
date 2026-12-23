@@ -83,7 +83,6 @@ export async function createSubmission(
       validity: v.data.validity,
       vendor: v.data.vendor ?? null,
       offerType: v.data.offerType ?? null,
-      region: v.data.region ?? null,
       requirements: v.data.requirements?.length ? v.data.requirements.join(",") : null,
       value: v.data.value ?? null,
       code: v.data.code ?? null,
