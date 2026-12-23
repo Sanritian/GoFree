@@ -161,9 +161,51 @@ docs/                           # 设计方向与首页原型
 
 ---
 
-## 🚢 部署
+## 🚢 Docker Compose 部署
 
-- **自建 VPS（推荐起步）**：完整步骤见 [`docs/deploy.md`](docs/deploy.md)，配套文件在 `deploy/`（`gofree.service`、`Caddyfile`）：Node 22 + `next build/start` + Caddy 自动 HTTPS + systemd + cron 每日备份。
-- **Docker 部署**：见 [`docs/deploy-docker.md`](docs/deploy-docker.md)，已提供 `Dockerfile` 和 `docker-compose.yml`，`docker compose up -d --build` 即可（数据与备份挂载到宿主机 `./data`、`./backups`）。
-- **Serverless（如 Vercel）**：本地 SQLite 文件不持久，需把 `DATABASE_URL` 切到 [Turso](https://turso.tech)（`libsql://...` 并配置 token）。
-- 备案：先用海外/香港节点上线，备案完成后迁移。
+确保 Docker 已启动、当前用户有权限访问 Docker，并安装了 Compose 插件：
+
+```bash
+docker version
+docker compose version
+```
+
+在项目根目录先配置环境变量：
+
+```bash
+cp .env.example .env.local
+# 修改 ADMIN_PASSWORD、AUTH_SECRET、NEXT_PUBLIC_SITE_URL 等
+```
+
+`NEXT_PUBLIC_SITE_URL` 会在构建时写入页面，通过 `.env` 或当前 shell 变量传给 compose：
+
+```bash
+echo 'NEXT_PUBLIC_SITE_URL=http://服务器公网IP:3000' >> .env
+```
+
+首次部署：
+
+```bash
+docker compose config --quiet
+docker compose up -d --build
+docker compose ps
+docker compose logs --tail=100 -f gofree
+```
+
+容器启动时会自动执行数据库迁移；访问 `http://服务器公网IP:3000`，后台为 `/admin`。默认端口 3000，可用 `.env` 里的 `GOFREE_PORT` 修改。服务器防火墙 / 云安全组需要放行对应端口。
+
+| 操作 | 命令 |
+|---|---|
+| 查看容器和端口 | `docker compose ps` |
+| 跟踪日志 | `docker compose logs --tail=100 -f gofree` |
+| 拉取更新并重建 | `git pull --ff-only` 后 `docker compose up -d --build` |
+| 停止并移除容器 | `docker compose down` |
+| 手动备份 | `docker compose exec gofree npm run db:backup` |
+
+数据库文件和备份挂载在宿主机 `./data`、`./backups`，重建容器不丢数据。定时备份可加到宿主机 crontab：
+
+```cron
+0 4 * * * cd /opt/gofree && /usr/bin/docker compose exec -T gofree npm run db:backup >> /var/log/gofree-backup.log 2>&1
+```
+
+> 不要在生产环境运行 `db:seed`（会清空现有数据）。如需切到 Turso，把 `.env.local` 的 `DATABASE_URL` 改为 `libsql://...` 并配置 token 即可。

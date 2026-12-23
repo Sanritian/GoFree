@@ -1,18 +1,15 @@
 services:
-  app:
+  gofree:
     build:
       context: .
       args:
-        # 构建时写入页面元信息，改成你的正式地址（或 http://服务器IP:3000）
         NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
         NEXT_PUBLIC_SITE_LAUNCH_DATE: ${NEXT_PUBLIC_SITE_LAUNCH_DATE:-2026-12-23}
-    image: gofree:latest
-    container_name: gofree
-    restart: unless-stopped
+    ports:
+      - "${GOFREE_PORT:-3000}:3000"
     env_file:
       - .env.local
-    ports:
-      - "3000:3000"
     volumes:
       - ./data:/app/data
       - ./backups:/app/backups
+    restart: unless-stopped

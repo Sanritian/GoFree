@@ -3,9 +3,7 @@ node_modules
 data
 backups
 .git
-.env.local
-.env.*
-!.env.example
+.env*
 docs
 *.md
 tsconfig.tsbuildinfo
