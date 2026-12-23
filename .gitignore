@@ -37,6 +37,7 @@ yarn-error.log*
 # local sqlite database
 /data/
 /backups/
+/data/.auth-secret
 
 # vercel
 .vercel

@@ -58,7 +58,7 @@ npm install
 
 # 2. 配置环境变量
 cp .env.example .env.local
-# 至少修改 ADMIN_PASSWORD 和 AUTH_SECRET（openssl rand -base64 32）
+# 修改 ADMIN_USERNAME / ADMIN_PASSWORD（AUTH_SECRET 可不填，会自动生成）
 
 # 3. 建库与示例数据
 npm run db:migrate
@@ -80,7 +80,7 @@ npm run dev
 | `DATABASE_URL` | 是 | 默认 `file:data/gofree.db`；使用 Turso 时改为 `libsql://...` |
 | `ADMIN_USERNAME` | 是 | 审核后台登录用户名 |
 | `ADMIN_PASSWORD` | 是 | 审核后台登录密码 |
-| `AUTH_SECRET` | 是 | 会话签名密钥，`openssl rand -base64 32` |
+| `AUTH_SECRET` | 否 | 会话签名密钥；留空会自动生成并保存到 `data/.auth-secret`，一般无需填写 |
 | `NEXT_PUBLIC_SITE_URL` | 部署必填 | 站点对外地址，用于 sitemap / RSS / OpenGraph，如 `https://example.com` |
 | `NEXT_PUBLIC_SITE_LAUNCH_DATE` | 否 | 「第 N 期」起算日期，默认 `2026-12-23`；后台站点设置可覆盖 |
 | `NOTIFY_WEBHOOK_URL` / `NOTIFY_WEBHOOK_TYPE` | 否 | 新提交通知：企业微信 / 钉钉 / 飞书 / 通用 JSON（`wecom` `dingtalk` `feishu` `json`） |
@@ -174,7 +174,7 @@ docker compose version
 
 ```bash
 cp .env.example .env.local
-# 修改 ADMIN_PASSWORD、AUTH_SECRET、NEXT_PUBLIC_SITE_URL 等
+# 修改 ADMIN_USERNAME、ADMIN_PASSWORD（NEXT_PUBLIC_SITE_URL 见下方）
 ```
 
 `NEXT_PUBLIC_SITE_URL` 会在构建时写入页面，通过 `.env` 或当前 shell 变量传给 compose：
