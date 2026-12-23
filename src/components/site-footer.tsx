@@ -10,18 +10,18 @@ export function SiteFooter() {
         </p>
         <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1">
           <span>© 2026 羊毛线报站 · 每条线报均经人工审核</span>
-          <Link
-            href="/submit"
-            className="underline-offset-2 hover:text-ink hover:underline"
-          >
+          <Link href="/submit" className="underline-offset-2 hover:text-ink hover:underline">
             提交线报
           </Link>
-          <Link
-            href="/submit"
-            className="underline-offset-2 hover:text-ink hover:underline"
-          >
+          <Link href="/feedback" className="underline-offset-2 hover:text-ink hover:underline">
             纠错反馈
           </Link>
+          <Link href="/archive" className="underline-offset-2 hover:text-ink hover:underline">
+            往期归档
+          </Link>
+          <a href="/feed.xml" className="underline-offset-2 hover:text-ink hover:underline">
+            RSS 订阅
+          </a>
         </p>
       </div>
     </footer>

@@ -1,12 +1,13 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import {
   SESSION_COOKIE,
   checkCredentials,
   createSessionToken,
 } from "@/lib/auth";
+import { rateLimit } from "@/lib/rate-limit";
 
 export type LoginState = { error?: string } | null;
 
@@ -14,6 +15,17 @@ export async function login(
   _prev: LoginState,
   formData: FormData,
 ): Promise<LoginState> {
+  const h = await headers();
+  const ip = (
+    h.get("x-forwarded-for")?.split(",")[0] ??
+    h.get("x-real-ip") ??
+    "unknown"
+  ).trim();
+  const rl = rateLimit(`login:${ip}`, { limit: 5, windowMs: 15 * 60 * 1000 });
+  if (!rl.ok) {
+    return { error: "尝试次数过多，请 15 分钟后再试" };
+  }
+
   const username = String(formData.get("username") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   if (!checkCredentials(username, password)) {

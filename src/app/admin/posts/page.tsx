@@ -9,10 +9,20 @@ import { deletePost, setPostDisabled, setPostEnded } from "@/app/actions/admin";
 import { AdminNav } from "../admin-nav";
 import { PlusIcon } from "@/components/icons";
 
-export default function AdminPostsPage() {
+type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
+
+const VIEWS = [
+  { key: "all", label: "全部" },
+  { key: "expiring", label: "24h 内到期" },
+  { key: "manual", label: "长期 / 一次性" },
+  { key: "expired", label: "已失效" },
+  { key: "disabled", label: "已下线" },
+] as const;
+
+export default function AdminPostsPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <Suspense fallback={<p className="p-6 text-[13px] text-ink-3">加载中…</p>}>
-      <AdminPostsContent />
+      <AdminPostsContent searchParams={searchParams} />
     </Suspense>
   );
 }
@@ -23,11 +33,14 @@ const VALIDITY_LABEL: Record<string, string> = {
   oneshot: "一次性",
 };
 
-async function AdminPostsContent() {
+async function AdminPostsContent({ searchParams }: { searchParams: SearchParams }) {
   await connection();
   await requireSession();
+  const sp = await searchParams;
+  const viewRaw = Array.isArray(sp.view) ? sp.view[0] : sp.view;
+  const view = VIEWS.some((v) => v.key === viewRaw) ? (viewRaw as string) : "all";
 
-  const rows = await db
+  const allRows = await db
     .select({
       id: posts.id,
       title: posts.title,
@@ -38,11 +51,20 @@ async function AdminPostsContent() {
       publishedAt: posts.publishedAt,
       endedAt: posts.endedAt,
       isExpired: sql<number>`case when ${posts.endedAt} is not null or (${posts.validity} = 'timed' and ${posts.expiresAt} is not null and ${posts.expiresAt} <= unixepoch()) then 1 else 0 end`,
+      expiringSoon: sql<number>`case when ${posts.validity} = 'timed' and ${posts.endedAt} is null and ${posts.expiresAt} is not null and ${posts.expiresAt} > unixepoch() and ${posts.expiresAt} <= unixepoch() + 86400 then 1 else 0 end`,
       categoryName: categories.name,
     })
     .from(posts)
     .innerJoin(categories, eq(posts.categoryId, categories.id))
     .orderBy(desc(posts.publishedAt));
+
+  const rows = allRows.filter((p) => {
+    if (view === "expiring") return Boolean(p.expiringSoon) && !p.isDisabled;
+    if (view === "manual") return p.validity !== "timed" && !p.isDisabled;
+    if (view === "expired") return Boolean(p.isExpired) && !p.isDisabled;
+    if (view === "disabled") return p.isDisabled;
+    return true;
+  });
 
   return (
     <>
@@ -50,7 +72,7 @@ async function AdminPostsContent() {
       <main className="mx-auto max-w-6xl px-4 py-6">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <h1 className="font-serif text-[22px] font-bold">
-            线报管理 <span className="text-[14px] font-normal text-ink-3">共 {rows.length} 条</span>
+            线报管理 <span className="text-[14px] font-normal text-ink-3">共 {allRows.length} 条</span>
           </h1>
           <Link href="/admin/posts/new" className="btn-primary h-9 px-4 text-[13px]">
             <PlusIcon className="h-4 w-4" />
@@ -58,6 +80,27 @@ async function AdminPostsContent() {
           </Link>
         </div>
 
+        <div className="mt-4 flex flex-wrap items-center gap-4 text-[13px]">
+          {VIEWS.map((v) => (
+            <Link
+              key={v.key}
+              href={v.key === "all" ? "/admin/posts" : `/admin/posts?view=${v.key}`}
+              className={`inline-flex h-8 items-center border-b-2 ${
+                view === v.key
+                  ? "border-brand font-semibold text-ink"
+                  : "border-transparent text-ink-2 hover:text-ink"
+              }`}
+            >
+              {v.label}
+            </Link>
+          ))}
+        </div>
+
+        {rows.length === 0 ? (
+          <p className="mt-4 border border-dashed border-ink/25 px-4 py-10 text-center text-[13px] text-ink-3">
+            这个筛选下没有线报。
+          </p>
+        ) : (
         <div className="mt-4 overflow-x-auto border border-line-strong bg-surface">
           <table className="w-full text-left text-[13px]">
             <thead className="border-b border-line bg-paper text-[12px] text-ink-3">
@@ -143,6 +186,7 @@ async function AdminPostsContent() {
             </tbody>
           </table>
         </div>
+        )}
         <p className="mt-3 text-[12px] text-ink-3">
           「标记失效」：一次性 / 长期线报结束时使用，前台原位弱化保留存档；「下线」：前台完全不展示。
         </p>

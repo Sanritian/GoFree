@@ -24,42 +24,103 @@ export default function HomePage({ searchParams }: { searchParams: SearchParams 
   );
 }
 
+const PAGE_SIZE = 20;
+
+function firstParam(v: string | string[] | undefined): string {
+  const s = Array.isArray(v) ? v[0] : v;
+  return typeof s === "string" ? s.trim() : "";
+}
+
 async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
   await connection();
   const sp = await searchParams;
-  const raw = sp.c;
-  const categorySlug = typeof raw === "string" && raw !== "" ? raw : undefined;
+  const categorySlug = firstParam(sp.c) || undefined;
+  const q = firstParam(sp.q);
+  const pageRaw = Number(firstParam(sp.page));
+  const page = Number.isInteger(pageRaw) && pageRaw > 1 ? Math.min(pageRaw, 50) : 1;
 
   const [categories, posts] = await Promise.all([
     getCategories(),
-    getPublishedPosts({ categorySlug, includeExpired: true }),
+    getPublishedPosts({
+      categorySlug,
+      includeExpired: true,
+      q: q || undefined,
+      limit: page * PAGE_SIZE + 1,
+    }),
   ]);
   const validSlug =
     categorySlug && categories.some((c) => c.slug === categorySlug)
       ? categorySlug
       : undefined;
+  const hasMore = posts.length > page * PAGE_SIZE;
+  const pagePosts = hasMore ? posts.slice(0, page * PAGE_SIZE) : posts;
 
   const now = new Date();
-  const views = posts.map((p) => toPostView(p, now));
-  const featured = views.filter((p) => p.isFeatured && !p.isExpired).slice(0, 2);
+  const views = pagePosts.map((p) => toPostView(p, now));
+  const featured = q
+    ? []
+    : views.filter((p) => p.isFeatured && !p.isExpired).slice(0, 2);
   const featuredIds = new Set(featured.map((p) => p.id));
   const timeline = views.filter((p) => !featuredIds.has(p.id));
   const activeCategory = categories.find((c) => c.slug === validSlug);
 
+  const pageHref = (n: number) => {
+    const params = new URLSearchParams();
+    if (validSlug) params.set("c", validSlug);
+    if (q) params.set("q", q);
+    if (n > 1) params.set("page", String(n));
+    const qs = params.toString();
+    return qs ? `/?${qs}` : "/";
+  };
+
   return (
     <main className="mx-auto max-w-6xl px-4 py-5 sm:py-8 lg:grid lg:grid-cols-12 lg:gap-10">
       <div className="min-w-0 lg:col-span-8">
-        {activeCategory && (
+        {/* 搜索 */}
+        <form action="/" method="get" className="mb-4 flex gap-2" role="search">
+          {validSlug && <input type="hidden" name="c" value={validSlug} />}
+          <input
+            type="search"
+            name="q"
+            defaultValue={q}
+            placeholder="搜索线报，如：话费、iPhone、打车券"
+            aria-label="搜索线报"
+            className="field h-10 flex-1"
+          />
+          <button type="submit" className="btn-secondary h-10 px-4 text-[13px]">
+            搜索
+          </button>
+        </form>
+
+        {(activeCategory || q) && (
           <p className="mb-3 text-[13px] text-ink-2">
-            当前分类：<b className="font-semibold text-ink">{activeCategory.name}</b>
+            {activeCategory && (
+              <>
+                当前分类：<b className="font-semibold text-ink">{activeCategory.name}</b>
+              </>
+            )}
+            {activeCategory && q && <span className="mx-2 text-ink-4">·</span>}
+            {q && (
+              <>
+                搜索：<b className="font-semibold text-ink">「{q}」</b>
+              </>
+            )}
             <Link href="/" className="ml-3 text-brand hover:text-brand-dark">
-              查看全部
+              清除筛选
             </Link>
           </p>
         )}
 
         <FeaturedSection posts={featured} />
         <TimelineList posts={timeline} />
+
+        {hasMore && (
+          <div className="mt-6 text-center">
+            <Link href={pageHref(page + 1)} className="btn-secondary h-10 px-6 text-[14px]">
+              加载更早的线报
+            </Link>
+          </div>
+        )}
 
         {/* 列表尾部 CTA */}
         <section className="mt-8 border border-dashed border-ink/25 px-4 py-6 text-center">
@@ -148,7 +209,7 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
               活动提前结束、链接失效、规则变了，都欢迎告诉我们。
             </p>
             <Link
-              href="/submit"
+              href="/feedback"
               className="mt-2 inline-flex items-center gap-1 text-[13px] font-medium text-brand hover:text-brand-dark"
             >
               反馈纠错

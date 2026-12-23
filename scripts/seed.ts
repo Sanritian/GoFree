@@ -1,5 +1,6 @@
 import { db } from "../src/db/index";
-import { categories, posts, submissions } from "../src/db/schema";
+import { categories, feedbacks, posts, settings, submissions } from "../src/db/schema";
+import { DEFAULT_SETTINGS } from "../src/lib/settings";
 
 const HOUR = 3600 * 1000;
 const DAY = 24 * HOUR;
@@ -9,9 +10,15 @@ async function main() {
   const at = (offsetMs: number) => new Date(now + offsetMs);
 
   // 清空后重建（仅用于开发/演示环境）
+  await db.delete(feedbacks);
   await db.delete(submissions);
   await db.delete(posts);
   await db.delete(categories);
+  await db.delete(settings);
+
+  await db.insert(settings).values(
+    Object.entries(DEFAULT_SETTINGS).map(([key, value]) => ({ key, value })),
+  );
 
   const cats = await db
     .insert(categories)

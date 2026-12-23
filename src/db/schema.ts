@@ -66,6 +66,28 @@ export const submissions = sqliteTable("submissions", {
   reviewedAt: integer("reviewed_at", { mode: "timestamp" }),
 });
 
+export const feedbacks = sqliteTable("feedbacks", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  postId: integer("post_id"),
+  kind: text("kind", { enum: ["ended", "broken", "changed", "other"] })
+    .notNull()
+    .default("other"),
+  message: text("message").notNull(),
+  contact: text("contact"),
+  ip: text("ip").notNull().default(""),
+  status: text("status", { enum: ["pending", "handled"] })
+    .notNull()
+    .default("pending"),
+  createdAt: integer("created_at", { mode: "timestamp" })
+    .notNull()
+    .default(sql`(unixepoch())`),
+});
+
+export const settings = sqliteTable("settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+});
+
 export type PostRow = typeof posts.$inferSelect;
 export type SubmissionRow = typeof submissions.$inferSelect;
 export type CategoryRow = typeof categories.$inferSelect;

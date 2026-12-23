@@ -1,0 +1,229 @@
+"use client";
+
+import { useEffect, useState, useTransition } from "react";
+import Link from "next/link";
+import {
+  approveSubmission,
+  approveSubmissions,
+  rejectSubmission,
+  rejectSubmissions,
+} from "@/app/actions/admin";
+
+export type PendingItem = {
+  id: number;
+  title: string;
+  url: string;
+  host: string;
+  nickname: string | null;
+  contact: string | null;
+  createdAtLabel: string;
+  ip: string;
+  categoryName: string;
+  validityLabel: string;
+};
+
+const REJECT_REASONS = ["链接不安全", "不是优惠", "重复", "信息不足"];
+
+export function PendingTable({ items }: { items: PendingItem[] }) {
+  const [selectedRaw, setSelected] = useState(0);
+  const [checkedRaw, setChecked] = useState<Set<number>>(new Set());
+  const [reason, setReason] = useState(REJECT_REASONS[0]);
+  const [pending, startTransition] = useTransition();
+
+  // 列表变化后自动收回到有效范围（派生值，不用 effect 同步）
+  const selected = Math.min(selectedRaw, Math.max(0, items.length - 1));
+  const itemIds = new Set(items.map((i) => i.id));
+  const checked = new Set([...checkedRaw].filter((id) => itemIds.has(id)));
+  const selectedId = items[selected]?.id;
+
+  useEffect(() => {
+    if (items.length === 0) return;
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (
+        t &&
+        (t.tagName === "INPUT" ||
+          t.tagName === "SELECT" ||
+          t.tagName === "TEXTAREA" ||
+          t.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setSelected((i) => Math.min(items.length - 1, i + 1));
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setSelected((i) => Math.max(0, i - 1));
+      } else if ((e.key === "a" || e.key === "A") && selectedId) {
+        e.preventDefault();
+        startTransition(() => approveSubmission(selectedId));
+      } else if ((e.key === "r" || e.key === "R") && selectedId) {
+        e.preventDefault();
+        startTransition(() => rejectSubmission(selectedId, reason));
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [items, selectedId, selected, reason]);
+
+  const allChecked = items.length > 0 && checked.size === items.length;
+  const toggleAll = () => {
+    setChecked(allChecked ? new Set() : new Set(items.map((i) => i.id)));
+  };
+  const toggleOne = (id: number) => {
+    setChecked(() => {
+      const next = new Set(checked);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  return (
+    <div>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2 text-[12px] text-ink-3">
+          <span className="border border-line px-2 py-1">快捷键：↑↓ 切换 · A 通过 · R 驳回</span>
+          {pending && <span className="text-brand">处理中…</span>}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[12px] text-ink-3">已选 {checked.size} 条</span>
+          <button
+            type="button"
+            disabled={checked.size === 0 || pending}
+            onClick={() =>
+              startTransition(async () => {
+                await approveSubmissions([...checked]);
+                setChecked(new Set());
+              })
+            }
+            className="btn-primary h-8 px-3 text-[12px] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            批量通过
+          </button>
+          <select
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            aria-label="批量驳回理由"
+            className="h-8 rounded-[2px] border border-line-strong bg-surface px-1.5 text-[12px]"
+          >
+            {REJECT_REASONS.map((r) => (
+              <option key={r} value={r}>
+                {r}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            disabled={checked.size === 0 || pending}
+            onClick={() =>
+              startTransition(async () => {
+                await rejectSubmissions([...checked], reason);
+                setChecked(new Set());
+              })
+            }
+            className="h-8 border border-ink/30 px-3 text-[12px] transition-colors hover:border-ink disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            批量驳回
+          </button>
+        </div>
+      </div>
+
+      <div className="mt-3 overflow-x-auto border border-line-strong bg-surface">
+        <table className="w-full text-left text-[13px]">
+          <thead className="border-b border-line bg-paper text-[12px] text-ink-3">
+            <tr>
+              <th className="w-8 px-3 py-2.5">
+                <input
+                  type="checkbox"
+                  checked={allChecked}
+                  onChange={toggleAll}
+                  aria-label="全选"
+                />
+              </th>
+              <th className="px-3 py-2.5 font-medium">提交时间</th>
+              <th className="px-3 py-2.5 font-medium">标题 / 链接</th>
+              <th className="px-3 py-2.5 font-medium">分类</th>
+              <th className="px-3 py-2.5 font-medium">提交人</th>
+              <th className="px-3 py-2.5 font-medium">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {items.map((s, idx) => {
+              const isSelected = idx === selected;
+              return (
+                <tr
+                  key={s.id}
+                  onClick={() => setSelected(idx)}
+                  className={`cursor-pointer border-b border-line align-top last:border-b-0 ${
+                    isSelected ? "bg-brand-soft/70" : ""
+                  }`}
+                >
+                  <td className="px-3 py-3" onClick={(e) => e.stopPropagation()}>
+                    <input
+                      type="checkbox"
+                      checked={checked.has(s.id)}
+                      onChange={() => toggleOne(s.id)}
+                      aria-label={`选择 ${s.title}`}
+                    />
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-3 text-[12px] tabular-nums text-ink-3">
+                    {s.createdAtLabel}
+                  </td>
+                  <td className="px-3 py-3">
+                    <p className="font-medium leading-[1.5]">{s.title}</p>
+                    <a
+                      href={s.url}
+                      target="_blank"
+                      rel="noopener noreferrer nofollow"
+                      className="mt-0.5 inline-block font-mono text-[12px] text-brand hover:text-brand-dark"
+                    >
+                      https://{s.host} ↗
+                    </a>
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-3">
+                    <span className="tag">{s.categoryName}</span>{" "}
+                    <span className="tag">{s.validityLabel}</span>
+                  </td>
+                  <td className="px-3 py-3 text-[12px] text-ink-2">
+                    <div>{s.nickname ?? "匿名网友"}</div>
+                    {s.contact && <div>{s.contact}</div>}
+                    <div className="font-mono text-ink-3">{s.ip}</div>
+                  </td>
+                  <td className="px-3 py-3" onClick={(e) => e.stopPropagation()}>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={pending}
+                        onClick={() => startTransition(() => approveSubmission(s.id))}
+                        className="btn-primary h-8 px-3 text-[12px] disabled:opacity-50"
+                      >
+                        通过
+                      </button>
+                      <Link
+                        href={`/admin/submissions/${s.id}`}
+                        className="inline-flex h-8 items-center border border-ink/30 px-3 text-[12px] transition-colors hover:border-ink"
+                      >
+                        编辑后通过
+                      </Link>
+                      <button
+                        type="button"
+                        disabled={pending}
+                        onClick={() => startTransition(() => rejectSubmission(s.id, reason))}
+                        className="h-8 border border-ink/30 px-3 text-[12px] transition-colors hover:border-ink disabled:opacity-50"
+                      >
+                        驳回
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

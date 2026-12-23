@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, isNull, lte, or } from "drizzle-orm";
+import { and, desc, eq, gt, isNull, like, lte, or } from "drizzle-orm";
 import { db } from "@/db";
 import { categories, posts } from "@/db/schema";
 import type { PostSource, PostValidity, PostWithCategory } from "./types";
@@ -57,11 +57,25 @@ function toPost(row: Row, now: Date): PostWithCategory {
 export async function getPublishedPosts(opts?: {
   categorySlug?: string;
   includeExpired?: boolean;
+  q?: string;
+  limit?: number;
 }): Promise<PostWithCategory[]> {
   const now = new Date();
   const conditions = [eq(posts.isDisabled, false), lte(posts.publishedAt, now)];
   if (opts?.categorySlug) {
     conditions.push(eq(categories.slug, opts.categorySlug));
+  }
+  const q = opts?.q?.trim();
+  if (q) {
+    const escaped = q.replace(/[%_\\]/g, (m) => `\\${m}`);
+    const pattern = `%${escaped}%`;
+    conditions.push(
+      or(
+        like(posts.title, pattern),
+        like(posts.summary, pattern),
+        like(posts.content, pattern),
+      )!,
+    );
   }
   if (!opts?.includeExpired) {
     conditions.push(isNull(posts.endedAt));
@@ -75,12 +89,13 @@ export async function getPublishedPosts(opts?: {
     );
   }
 
-  const rows = await db
+  const query = db
     .select(baseColumns)
     .from(posts)
     .innerJoin(categories, eq(posts.categoryId, categories.id))
     .where(and(...conditions))
     .orderBy(desc(posts.isFeatured), desc(posts.publishedAt), desc(posts.id));
+  const rows = opts?.limit ? await query.limit(opts.limit) : await query;
 
   return rows.map((r) => toPost(r, now));
 }

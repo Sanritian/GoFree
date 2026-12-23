@@ -8,9 +8,28 @@ import { PostStatus, SourceTag, VerifiedMark } from "@/components/post-item";
 import { ExternalIcon } from "@/components/icons";
 import { formatTime } from "@/components/format";
 
-export const metadata = { title: "线报详情" };
-
 type Params = Promise<{ id: string }>;
+
+export async function generateMetadata({ params }: { params: Params }) {
+  await connection();
+  const { id } = await params;
+  const postId = Number(id);
+  if (!Number.isInteger(postId) || postId <= 0) return { title: "线报详情" };
+  const post = await getPostById(postId);
+  if (!post) return { title: "线报不存在" };
+  const description =
+    post.summary ?? post.content.replace(/\s+/g, " ").slice(0, 120);
+  return {
+    title: post.title,
+    description,
+    openGraph: {
+      title: post.title,
+      description,
+      type: "article" as const,
+      publishedTime: post.publishedAt.toISOString(),
+    },
+  };
+}
 
 export default function PostPage({ params }: { params: Params }) {
   return (
@@ -166,7 +185,10 @@ async function PostContent({ params }: { params: Params }) {
 
       <p className="mt-8 text-[13px] text-ink-3">
         线报有误？活动提前结束、链接失效、规则变了，欢迎{" "}
-        <Link href="/submit" className="font-medium text-brand hover:text-brand-dark">
+        <Link
+          href={`/feedback?post=${post.id}`}
+          className="font-medium text-brand hover:text-brand-dark"
+        >
           提交纠错
         </Link>
         。

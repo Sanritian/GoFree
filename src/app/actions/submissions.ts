@@ -1,10 +1,24 @@
 "use server";
 
 import { headers } from "next/headers";
+import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { submissions } from "@/db/schema";
+import { posts, submissions } from "@/db/schema";
 import { validateSubmission } from "@/lib/submissions";
 import { rateLimit } from "@/lib/rate-limit";
+import { notifyNewSubmission } from "@/lib/notify";
+
+/** 去掉尾部斜杠、统一小写 host，用于同链接去重 */
+function normalizeUrl(raw: string): string {
+  try {
+    const u = new URL(raw);
+    u.hash = "";
+    const path = u.pathname.replace(/\/+$/, "");
+    return `${u.protocol}//${u.host.toLowerCase()}${path}${u.search}`;
+  } catch {
+    return raw.trim();
+  }
+}
 
 export type CreateSubmissionResult = { ok: boolean; error?: string; id?: number };
 
@@ -42,6 +56,25 @@ export async function createSubmission(
     return { ok: false, error: v.error };
   }
 
+  // 同链接去重：已发布或待审中的链接不重复收录
+  const target = normalizeUrl(v.data.url);
+  const [allPosts, pendingSubs] = await Promise.all([
+    db
+      .select({ url: posts.url })
+      .from(posts)
+      .where(and(eq(posts.isDisabled, false))),
+    db
+      .select({ url: submissions.url })
+      .from(submissions)
+      .where(eq(submissions.status, "pending")),
+  ]);
+  if (allPosts.some((p) => normalizeUrl(p.url) === target)) {
+    return { ok: false, error: "这条活动链接已经收录过了，去首页看看" };
+  }
+  if (pendingSubs.some((s) => normalizeUrl(s.url) === target)) {
+    return { ok: false, error: "这条链接已有人提交，正在审核中" };
+  }
+
   const [row] = await db
     .insert(submissions)
     .values({
@@ -57,6 +90,15 @@ export async function createSubmission(
       status: "pending",
     })
     .returning({ id: submissions.id });
+
+  // 通知（未配置渠道时静默跳过，失败不影响提交）
+  try {
+    await notifyNewSubmission(
+      `【新线报待审 #${row.id}】${v.data.title}\n分类：${v.data.categorySlug} · 类型：${v.data.validity}\n链接：${v.data.url}\n提交人：${v.data.nickname ?? "匿名网友"}\n审核后台：/admin`,
+    );
+  } catch {
+    // ignore
+  }
 
   return { ok: true, id: row.id };
 }

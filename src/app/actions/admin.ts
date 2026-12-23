@@ -4,8 +4,9 @@ import { eq, or } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
-import { categories, posts, submissions } from "@/db/schema";
+import { categories, feedbacks, posts, settings, submissions } from "@/db/schema";
 import { requireSession } from "@/lib/auth";
+import { SETTING_KEYS } from "@/lib/settings";
 
 type Validity = "timed" | "longterm" | "oneshot";
 
@@ -36,6 +37,79 @@ function revalidateAll() {
   revalidatePath("/admin");
   revalidatePath("/admin/posts");
   revalidatePath("/admin/categories");
+  revalidatePath("/admin/history");
+  revalidatePath("/admin/feedbacks");
+  revalidatePath("/archive");
+}
+
+/** 批量通过 */
+export async function approveSubmissions(ids: number[]): Promise<void> {
+  await requireSession();
+  for (const id of ids) {
+    await approveSubmission(id);
+  }
+}
+
+/** 批量驳回 */
+export async function rejectSubmissions(ids: number[], note: string): Promise<void> {
+  await requireSession();
+  for (const id of ids) {
+    await rejectSubmission(id, note);
+  }
+}
+
+/** 审核历史：把已通过/已驳回的提交恢复为待审（已通过会同时删除生成的线报） */
+export async function reopenSubmission(id: number): Promise<void> {
+  await requireSession();
+  const rows = await db
+    .select()
+    .from(submissions)
+    .where(eq(submissions.id, id))
+    .limit(1);
+  const sub = rows[0];
+  if (!sub || sub.status === "pending") return;
+  if (sub.status === "approved" && sub.postId) {
+    await db.delete(posts).where(eq(posts.id, sub.postId));
+  }
+  await db
+    .update(submissions)
+    .set({ status: "pending", postId: null, reviewedAt: null, reviewerNote: null })
+    .where(eq(submissions.id, id));
+  revalidateAll();
+}
+
+/** 纠错反馈：标记已处理 / 恢复待处理 */
+export async function setFeedbackHandled(id: number, handled: boolean): Promise<void> {
+  await requireSession();
+  await db
+    .update(feedbacks)
+    .set({ status: handled ? "handled" : "pending" })
+    .where(eq(feedbacks.id, id));
+  revalidateAll();
+}
+
+export async function deleteFeedback(id: number): Promise<void> {
+  await requireSession();
+  await db.delete(feedbacks).where(eq(feedbacks.id, id));
+  revalidateAll();
+}
+
+/** 保存站点设置 */
+export async function updateSettings(formData: FormData): Promise<void> {
+  await requireSession();
+  const values: Record<string, string> = {};
+  for (const key of SETTING_KEYS) {
+    const raw = formData.get(key);
+    if (typeof raw === "string") values[key] = raw.trim();
+  }
+  for (const [key, value] of Object.entries(values)) {
+    await db
+      .insert(settings)
+      .values({ key, value })
+      .onConflictDoUpdate({ target: settings.key, set: { value } });
+  }
+  revalidateAll();
+  redirect("/admin/settings?saved=1");
 }
 
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;

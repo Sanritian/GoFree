@@ -64,9 +64,10 @@ export function formatEndLabel(expiresAt: Date, now: Date): string {
   return `${formatDate(expiresAt)} ${time} 结束`;
 }
 
-/** 报头期号：按开站日期（SITE_LAUNCH_DATE，默认 2026-12-23）计算，开站当天为第 1 期 */
-export function issueNumber(now: Date): number {
-  const launch = process.env.NEXT_PUBLIC_SITE_LAUNCH_DATE ?? "2026-12-23";
+/** 报头期号：按开站日期计算，开站当天为第 1 期 */
+export function issueNumber(now: Date, launchDate?: string): number {
+  const launch =
+    launchDate || process.env.NEXT_PUBLIC_SITE_LAUNCH_DATE || "2026-12-23";
   const launchDay = Date.parse(`${launch}T00:00:00+08:00`);
   if (Number.isNaN(launchDay)) return 1;
   const todayStart = Date.parse(`${dayString(now)}T00:00:00+08:00`);

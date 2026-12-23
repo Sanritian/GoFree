@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { siteUrl } from "@/lib/settings";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
   title: {
     default: "羊毛线报站 · 今日优惠线报",
     template: "%s · 羊毛线报站",
   },
   description:
     "每日人工审核的优惠线报：电商优惠券、话费流量、出行优惠、游戏福利、银行活动，看完就能薅。",
+  alternates: {
+    types: { "application/rss+xml": "/feed.xml" },
+  },
 };
 
 export default function RootLayout({
