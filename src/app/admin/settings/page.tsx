@@ -3,8 +3,9 @@ import { AdminSkeleton } from "@/components/skeleton";
 import { connection } from "next/server";
 import { requireSession } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
-import { updateSettings } from "@/app/actions/admin";
+import { sendTestNotification, updateSettings } from "@/app/actions/admin";
 import { AdminNav } from "../admin-nav";
+import { ActionForm } from "@/components/action-form";
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
@@ -156,11 +157,113 @@ async function AdminSettingsContent({ searchParams }: { searchParams: SearchPara
             </div>
           </div>
           <div className="border-t border-line pt-5">
+            <h2 className="font-serif text-[17px] font-bold">审核与提交</h2>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label htmlFor="submissionsEnabled" className="block text-[14px] font-medium">
+                网友提交
+              </label>
+              <select
+                id="submissionsEnabled"
+                name="submissionsEnabled"
+                defaultValue={settings.submissionsEnabled === "0" ? "0" : "1"}
+                className="field mt-1.5"
+              >
+                <option value="1">允许提交</option>
+                <option value="0">暂停提交（提交页显示暂停提示）</option>
+              </select>
+            </div>
+            <div>
+              <label htmlFor="maintenanceMode" className="block text-[14px] font-medium">
+                维护模式
+              </label>
+              <select
+                id="maintenanceMode"
+                name="maintenanceMode"
+                defaultValue={settings.maintenanceMode === "1" ? "1" : "0"}
+                className="field mt-1.5"
+              >
+                <option value="0">正常访问</option>
+                <option value="1">开启维护（前台显示维护页，后台不受影响）</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label htmlFor="maintenanceMessage" className="block text-[14px] font-medium">
+              维护页文案
+            </label>
+            <input
+              id="maintenanceMessage"
+              name="maintenanceMessage"
+              defaultValue={settings.maintenanceMessage}
+              maxLength={120}
+              className="field mt-1.5"
+            />
+          </div>
+          <div>
+            <label htmlFor="rejectReasons" className="block text-[14px] font-medium">
+              驳回理由 <span className="font-normal text-ink-3">（用逗号或换行分隔，最多 12 个）</span>
+            </label>
+            <textarea
+              id="rejectReasons"
+              name="rejectReasons"
+              rows={2}
+              defaultValue={settings.rejectReasons}
+              className="field mt-1.5 resize-y"
+            />
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label htmlFor="blockedDomains" className="block text-[14px] font-medium">
+                域名黑名单 <span className="font-normal text-ink-3">（每行一个，含子域名）</span>
+              </label>
+              <textarea
+                id="blockedDomains"
+                name="blockedDomains"
+                rows={4}
+                defaultValue={settings.blockedDomains}
+                placeholder={"bit.ly\nt.cn"}
+                className="field mt-1.5 resize-y font-mono text-[12px]"
+              />
+            </div>
+            <div>
+              <label htmlFor="blockedKeywords" className="block text-[14px] font-medium">
+                关键词屏蔽 <span className="font-normal text-ink-3">（每行一个，命中标题/说明直接拒收）</span>
+              </label>
+              <textarea
+                id="blockedKeywords"
+                name="blockedKeywords"
+                rows={4}
+                defaultValue={settings.blockedKeywords}
+                placeholder={"加微信\n刷单"}
+                className="field mt-1.5 resize-y"
+              />
+            </div>
+          </div>
+          <div className="border-t border-line pt-5">
             <button type="submit" className="btn-primary h-10 px-6 text-[14px]">
               保存设置
             </button>
           </div>
         </form>
+
+        <section className="mt-6 flex flex-wrap items-center justify-between gap-3 border border-line-strong bg-surface px-4 py-4 sm:px-6">
+          <div>
+            <h2 className="text-[14px] font-semibold">测试通知</h2>
+            <p className="mt-0.5 text-[12px] text-ink-3">
+              保存上面的通知配置后，点这里发一条测试消息，确认 webhook / Telegram 是否可用。
+            </p>
+          </div>
+          <ActionForm action={sendTestNotification} message="已发送测试通知（如配置正确会收到消息）">
+            <button
+              type="submit"
+              className="h-10 border border-ink/30 px-4 text-[13px] transition-colors hover:border-ink"
+            >
+              发送测试通知
+            </button>
+          </ActionForm>
+        </section>
 
         <section className="mt-6 border border-line-strong bg-surface px-4 py-4 text-[13px] leading-[1.7] text-ink-2 sm:px-6">
           <h2 className="text-[14px] font-semibold text-ink">数据备份</h2>

@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import { NarrowSkeleton } from "@/components/skeleton";
+import { MaintenanceScreen } from "@/components/maintenance";
+import { getSettings } from "@/lib/settings";
 import { connection } from "next/server";
 import { getPublishedPosts } from "@/lib/posts";
 import { FeedbackForm } from "@/components/feedback-form";
@@ -22,6 +24,10 @@ export default function FeedbackPage({ searchParams }: { searchParams: SearchPar
 
 async function FeedbackContent({ searchParams }: { searchParams: SearchParams }) {
   await connection();
+  const settings = await getSettings();
+  if (settings.maintenanceMode === "1") {
+    return <MaintenanceScreen message={settings.maintenanceMessage} />;
+  }
   const sp = await searchParams;
   const raw = Array.isArray(sp.post) ? sp.post[0] : sp.post;
   const postId = raw && Number.isInteger(Number(raw)) ? Number(raw) : null;

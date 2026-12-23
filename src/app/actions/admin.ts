@@ -1,6 +1,6 @@
 "use server";
 
-import { eq, or } from "drizzle-orm";
+import { and, eq, isNotNull, lt, or } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
@@ -8,6 +8,7 @@ import { categories, feedbacks, posts, settings, submissions } from "@/db/schema
 import { requireSession } from "@/lib/auth";
 import { SETTING_KEYS } from "@/lib/settings";
 import { logAudit } from "@/lib/audit";
+import { notifyNewSubmission } from "@/lib/notify";
 
 type Validity = "timed" | "longterm" | "oneshot";
 
@@ -179,6 +180,32 @@ export async function purgePost(id: number): Promise<void> {
   await db.delete(posts).where(eq(posts.id, id));
   await logAudit(session.username, "purge_post", "post", id);
   revalidateAll();
+}
+
+/** 清空回收站 */
+export async function emptyTrash(): Promise<void> {
+  const session = await requireSession();
+  await db.delete(posts).where(isNotNull(posts.deletedAt));
+  await logAudit(session.username, "empty_trash", "post", null);
+  revalidateAll();
+}
+
+/** 清理回收站中超过 30 天的线报 */
+export async function purgeOldTrash(): Promise<void> {
+  const session = await requireSession();
+  const cutoff = new Date(Date.now() - 30 * 86400000);
+  await db.delete(posts).where(and(isNotNull(posts.deletedAt), lt(posts.deletedAt, cutoff)));
+  await logAudit(session.username, "purge_old_trash", "post", null);
+  revalidateAll();
+}
+
+/** 发送测试通知，验证 webhook / Telegram 配置 */
+export async function sendTestNotification(): Promise<void> {
+  const session = await requireSession();
+  await notifyNewSubmission(
+    `【测试通知】${session.username} 于 ${new Date().toLocaleString("zh-CN", { timeZone: "Asia/Shanghai" })} 在后台发送了测试通知，收到即表示配置成功。`,
+  );
+  await logAudit(session.username, "test_notify", "settings", null);
 }
 
 /* ------------------------------ 批量操作 ------------------------------ */

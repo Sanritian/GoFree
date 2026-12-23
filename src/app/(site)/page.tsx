@@ -9,6 +9,8 @@ import { TimelineList } from "@/components/timeline-list";
 import { PlusIcon, ArrowIcon } from "@/components/icons";
 import { SearchBox } from "@/components/search-box";
 import { HomeSkeleton } from "@/components/skeleton";
+import { MaintenanceScreen } from "@/components/maintenance";
+import { getSettings } from "@/lib/settings";
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
@@ -29,6 +31,10 @@ function firstParam(v: string | string[] | undefined): string {
 
 async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
   await connection();
+  const settings = await getSettings();
+  if (settings.maintenanceMode === "1") {
+    return <MaintenanceScreen message={settings.maintenanceMessage} />;
+  }
   const sp = await searchParams;
   const categorySlug = firstParam(sp.c) || undefined;
   const q = firstParam(sp.q);

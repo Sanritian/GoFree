@@ -4,8 +4,10 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { categories, feedbacks, posts, submissions } from "@/db/schema";
 import { requireSession } from "@/lib/auth";
+import Link from "next/link";
 import { AdminNav } from "../admin-nav";
 import { AdminSkeleton } from "@/components/skeleton";
+import { normalizeUrl } from "@/lib/normalize";
 
 export default function AdminStatsPage() {
   return (
@@ -35,6 +37,8 @@ async function AdminStatsContent() {
     db
       .select({
         id: posts.id,
+        title: posts.title,
+        url: posts.url,
         categoryId: posts.categoryId,
         validity: posts.validity,
         expiresAt: posts.expiresAt,
@@ -98,6 +102,25 @@ async function AdminStatsContent() {
       p.expiresAt.getTime() > now.getTime() &&
       p.expiresAt.getTime() <= now.getTime() + 86400000,
   ).length;
+
+  // 数据健康检查
+  const livePosts = activePosts.filter((p) => !p.isDraft);
+  const timedNoExpiry = livePosts.filter(
+    (p) => p.validity === "timed" && p.expiresAt === null,
+  );
+  const staleManual = livePosts.filter(
+    (p) =>
+      p.validity !== "timed" &&
+      p.endedAt === null &&
+      !p.isDisabled &&
+      p.publishedAt.getTime() < now.getTime() - 30 * 86400000,
+  );
+  const urlGroups = new Map<string, typeof livePosts>();
+  for (const p of livePosts) {
+    const key = normalizeUrl(p.url);
+    urlGroups.set(key, [...(urlGroups.get(key) ?? []), p]);
+  }
+  const dupGroups = [...urlGroups.entries()].filter(([, list]) => list.length > 1);
 
   const catCounts = cats
     .map((c) => ({
@@ -178,6 +201,72 @@ async function AdminStatsContent() {
             </ul>
           </section>
         </div>
+
+        <section className="mt-6 border border-line-strong bg-surface px-4 py-4" aria-labelledby="health-title">
+          <h2 id="health-title" className="font-serif text-[17px] font-bold">
+            数据健康检查
+          </h2>
+          {timedNoExpiry.length === 0 && staleManual.length === 0 && dupGroups.length === 0 ? (
+            <p className="mt-2 text-[13px] text-ok">一切正常：没有发现需要处理的线报。</p>
+          ) : (
+            <div className="mt-3 space-y-4 text-[13px]">
+              {timedNoExpiry.length > 0 && (
+                <div>
+                  <p className="font-medium text-warn">
+                    限时但没填截止时间（{timedNoExpiry.length} 条）
+                  </p>
+                  <ul className="mt-1 space-y-1 text-ink-2">
+                    {timedNoExpiry.map((p) => (
+                      <li key={p.id}>
+                        · <Link href={`/admin/posts/${p.id}`} className="hover:text-brand-dark">{p.title}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {staleManual.length > 0 && (
+                <div>
+                  <p className="font-medium text-warn">
+                    长期 / 一次性超过 30 天未确认是否失效（{staleManual.length} 条）
+                  </p>
+                  <ul className="mt-1 space-y-1 text-ink-2">
+                    {staleManual.map((p) => (
+                      <li key={p.id}>
+                        · <Link href={`/admin/posts/${p.id}`} className="hover:text-brand-dark">{p.title}</Link>
+                        <span className="ml-2 text-[12px] text-ink-3">
+                          {p.validity === "longterm" ? "长期" : "一次性"}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {dupGroups.length > 0 && (
+                <div>
+                  <p className="font-medium text-warn">链接重复的线报（{dupGroups.length} 组）</p>
+                  <ul className="mt-1 space-y-1 text-ink-2">
+                    {dupGroups.map(([url, list]) => (
+                      <li key={url}>
+                        · <span className="font-mono text-[12px] text-ink-3">{url}</span>
+                        <span className="ml-2">
+                          {list.map((p) => (
+                            <Link
+                              key={p.id}
+                              href={`/admin/posts/${p.id}`}
+                              className="mr-2 hover:text-brand-dark"
+                            >
+                              #{p.id}
+                            </Link>
+                          ))}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
+        </section>
       </main>
     </>
   );

@@ -12,6 +12,12 @@ export type SiteSettings = {
   notifyWebhookType: string;
   telegramBotToken: string;
   telegramChatId: string;
+  rejectReasons: string;
+  blockedDomains: string;
+  blockedKeywords: string;
+  submissionsEnabled: string;
+  maintenanceMode: string;
+  maintenanceMessage: string;
 };
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -25,6 +31,12 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   notifyWebhookType: "wecom",
   telegramBotToken: "",
   telegramChatId: "",
+  rejectReasons: "链接不安全,不是优惠,重复,信息不足",
+  blockedDomains: "",
+  blockedKeywords: "",
+  submissionsEnabled: "1",
+  maintenanceMode: "0",
+  maintenanceMessage: "本站正在维护，稍后恢复访问。",
 };
 
 /** 公开设置（会渲染到前台，不含通知密钥） */
@@ -35,7 +47,23 @@ export const PUBLIC_SETTING_KEYS: (keyof SiteSettings)[] = [
   "trustRight",
   "launchDate",
   "announcement",
+  "submissionsEnabled",
+  "maintenanceMode",
+  "maintenanceMessage",
 ];
+
+/** 解析换行/逗号分隔的列表 */
+export function parseList(raw: string): string[] {
+  return raw
+    .split(/[\n,，]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+export function getRejectReasons(settings: SiteSettings): string[] {
+  const list = parseList(settings.rejectReasons);
+  return list.length > 0 ? list.slice(0, 12) : ["链接不安全", "不是优惠", "重复", "信息不足"];
+}
 
 export const NOTIFY_SETTING_KEYS: (keyof SiteSettings)[] = [
   "notifyWebhookUrl",

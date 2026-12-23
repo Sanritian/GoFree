@@ -50,8 +50,19 @@ async function AdminHistoryContent() {
           <span className="text-[14px] font-normal text-ink-3">最近 {rows.length} 条</span>
         </h1>
         <p className="mt-1 text-[13px] text-ink-3">
-          已通过 / 已驳回的提交记录。误操作可点「恢复待审」：已通过的会同时删除生成的线报，回到待审队列重新处理。
+          已通过 / 已驳回的提交记录。误操作可点「恢复待审」：已通过的会同时把生成的线报移入回收站，回到待审队列重新处理。
         </p>
+        <div className="mt-2 flex flex-wrap items-center gap-3 text-[13px]">
+          <a
+            href="/admin/export?format=csv&type=submissions"
+            className="text-brand hover:text-brand-dark"
+          >
+            导出提交记录 CSV
+          </a>
+          <a href="/admin/export?format=json" className="text-brand hover:text-brand-dark">
+            导出全部 JSON（含提交与反馈）
+          </a>
+        </div>
 
         {rows.length === 0 ? (
           <p className="mt-6 text-[13px] text-ink-3">还没有审核记录。</p>

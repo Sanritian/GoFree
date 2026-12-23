@@ -25,9 +25,14 @@ export type PendingItem = {
   dupReason?: string;
 };
 
-const REJECT_REASONS = ["链接不安全", "不是优惠", "重复", "信息不足"];
-
-export function PendingTable({ items }: { items: PendingItem[] }) {
+export function PendingTable({
+  items,
+  reasons,
+}: {
+  items: PendingItem[];
+  reasons: string[];
+}) {
+  const REJECT_REASONS = reasons.length > 0 ? reasons : ["信息不足"];
   const [selectedRaw, setSelected] = useState(0);
   const [checkedRaw, setChecked] = useState<Set<number>>(new Set());
   const [reason, setReason] = useState(REJECT_REASONS[0]);

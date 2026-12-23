@@ -8,6 +8,7 @@ import { validateSubmission } from "@/lib/submissions";
 import { rateLimit } from "@/lib/rate-limit";
 import { notifyNewSubmission } from "@/lib/notify";
 import { normalizeUrl } from "@/lib/normalize";
+import { getSettings } from "@/lib/settings";
 
 export type CreateSubmissionResult = { ok: boolean; error?: string; id?: number };
 
@@ -20,6 +21,12 @@ export async function createSubmission(
   // 蜜罐被填写：视为机器人，静默成功
   if (typeof honeypot === "string" && honeypot.trim() !== "") {
     return { ok: true };
+  }
+
+  // 后台可暂停网友提交
+  const settings = await getSettings();
+  if (settings.submissionsEnabled === "0") {
+    return { ok: false, error: "暂时暂停网友提交，请稍后再试" };
   }
 
   // 填写时长 < 3 秒：视为机器人

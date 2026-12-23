@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import { NarrowSkeleton } from "@/components/skeleton";
+import { MaintenanceScreen } from "@/components/maintenance";
+import { getSettings } from "@/lib/settings";
 import Link from "next/link";
 import { connection } from "next/server";
 import { getPublishedPosts } from "@/lib/posts";
@@ -23,6 +25,10 @@ export default function ArchivePage() {
 
 async function ArchiveContent() {
   await connection();
+  const settings = await getSettings();
+  if (settings.maintenanceMode === "1") {
+    return <MaintenanceScreen message={settings.maintenanceMessage} />;
+  }
   const posts = await getPublishedPosts({ includeExpired: true, limit: 200 });
   const now = new Date();
   const expired = posts.filter((p) => p.isExpired).map((p) => toPostView(p, now));

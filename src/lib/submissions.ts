@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { categories } from "@/db/schema";
-import { isBlockedUrl } from "./blocklist";
+import { containsBlockedKeyword, getBlocklist, isBlockedHost } from "./blocklist";
 
 export type SubmissionValidity = "timed" | "longterm" | "oneshot";
 
@@ -66,8 +66,13 @@ export async function validateSubmission(input: unknown): Promise<ValidationResu
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
     return { ok: false, error: "活动链接必须以 http:// 或 https:// 开头" };
   }
-  if (isBlockedUrl(url)) {
+  const blocklist = await getBlocklist();
+  if (isBlockedHost(url, blocklist.hosts)) {
     return { ok: false, error: "该链接域名不在收录范围内" };
+  }
+  const hit = containsBlockedKeyword(`${title}\n${content}`, blocklist.keywords);
+  if (hit) {
+    return { ok: false, error: "提交内容包含不允许发布的信息" };
   }
 
   if (!categorySlug) {

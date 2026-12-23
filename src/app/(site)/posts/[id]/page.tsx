@@ -10,6 +10,8 @@ import { CopyLinkButton } from "@/components/copy-link";
 import { ExternalIcon } from "@/components/icons";
 import { formatTime } from "@/components/format";
 import { DetailSkeleton } from "@/components/skeleton";
+import { MaintenanceScreen } from "@/components/maintenance";
+import { getSettings } from "@/lib/settings";
 
 type Params = Promise<{ id: string }>;
 
@@ -50,6 +52,10 @@ export default function PostPage({ params }: { params: Params }) {
 
 async function PostContentWrapper({ params }: { params: Params }) {
   await connection();
+  const settings = await getSettings();
+  if (settings.maintenanceMode === "1") {
+    return <MaintenanceScreen message={settings.maintenanceMessage} />;
+  }
   const { id } = await params;
   const postId = Number(id);
   if (!Number.isInteger(postId) || postId <= 0) notFound();

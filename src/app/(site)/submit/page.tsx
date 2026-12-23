@@ -1,5 +1,8 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { NarrowSkeleton } from "@/components/skeleton";
+import { MaintenanceScreen } from "@/components/maintenance";
+import { getSettings } from "@/lib/settings";
 import { connection } from "next/server";
 import { getCategories } from "@/lib/categories";
 import { SubmitForm } from "@/components/submit-form";
@@ -20,6 +23,10 @@ export default function SubmitPage() {
 
 async function SubmitContent() {
   await connection();
+  const settings = await getSettings();
+  if (settings.maintenanceMode === "1") {
+    return <MaintenanceScreen message={settings.maintenanceMessage} />;
+  }
   const categories = await getCategories();
 
   return (
@@ -50,7 +57,19 @@ async function SubmitContent() {
       </section>
 
       <div className="mt-6">
-        <SubmitForm categories={categories} />
+        {settings.submissionsEnabled === "0" ? (
+          <div className="border border-warn/30 bg-warn-soft px-5 py-6 text-center">
+            <p className="font-serif text-[18px] font-bold text-warn">暂时暂停网友提交</p>
+            <p className="mt-2 text-[13px] leading-[1.7] text-ink-2">
+              目前不接受新的线报提交，恢复后会在这里开放。可以先回首页看看已发布的线报。
+            </p>
+            <Link href="/" className="btn-secondary mt-4 h-10 px-5 text-[13px]">
+              返回首页
+            </Link>
+          </div>
+        ) : (
+          <SubmitForm categories={categories} />
+        )}
       </div>
     </main>
   );

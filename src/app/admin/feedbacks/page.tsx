@@ -52,10 +52,18 @@ async function AdminFeedbacksContent() {
     <>
       <AdminNav active="feedbacks" />
       <main className="mx-auto max-w-6xl px-4 py-6">
-        <h1 className="font-serif text-[22px] font-bold">
-          纠错反馈{" "}
-          <span className="text-[14px] font-normal text-ink-3">待处理 {pendingCount} 条</span>
-        </h1>
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <h1 className="font-serif text-[22px] font-bold">
+            纠错反馈{" "}
+            <span className="text-[14px] font-normal text-ink-3">待处理 {pendingCount} 条</span>
+          </h1>
+          <a
+            href="/admin/export?format=csv&type=feedbacks"
+            className="text-[13px] text-brand hover:text-brand-dark"
+          >
+            导出反馈 CSV
+          </a>
+        </div>
 
         {rows.length === 0 ? (
           <p className="mt-6 text-[13px] text-ink-3">还没有收到纠错反馈。</p>

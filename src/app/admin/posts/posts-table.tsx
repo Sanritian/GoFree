@@ -9,7 +9,9 @@ import {
   batchSetPostDisabled,
   batchSetPostEnded,
   deletePost,
+  emptyTrash,
   publishPostNow,
+  purgeOldTrash,
   purgePost,
   restorePost,
   setPostDisabled,
@@ -187,7 +189,33 @@ export function PostsTable({
       <div className="mt-4 flex flex-wrap items-center gap-2 border border-line bg-surface px-3 py-2 text-[12px]">
         <span className="text-ink-3">已选 {checkedIds.length} 条</span>
         {inTrash ? (
-          <span className="text-ink-3">回收站中的线报可单条恢复或彻底删除</span>
+          <>
+            <span className="text-ink-3">回收站中的线报可恢复或彻底删除</span>
+            <button
+              type="button"
+              disabled={pending}
+              className={BTN}
+              onClick={() => {
+                if (window.confirm("清理回收站中删除超过 30 天的线报？")) {
+                  run(() => purgeOldTrash(), "已清理 30 天前的回收站内容");
+                }
+              }}
+            >
+              清理 30 天前
+            </button>
+            <button
+              type="button"
+              disabled={pending}
+              className={BTN_DANGER}
+              onClick={() => {
+                if (window.confirm("确定清空回收站？所有已删除线报将被彻底删除，不可恢复。")) {
+                  run(() => emptyTrash(), "回收站已清空");
+                }
+              }}
+            >
+              清空回收站
+            </button>
+          </>
         ) : (
           <>
             <button type="button" disabled={checkedIds.length === 0 || pending} className="btn-primary h-8 px-3 text-[12px]" onClick={() => batch(batchPublishPosts, "已批量上线")}>
