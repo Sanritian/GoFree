@@ -18,6 +18,7 @@ import {
   setPostDisabled,
   setPostEnded,
 } from "@/app/actions/admin";
+import { confirmDialog } from "@/components/confirm";
 import { toast } from "@/components/toast";
 
 export type PostRowView = {
@@ -155,8 +156,13 @@ export function PostsTable({
     items.push({
       label: "删除",
       danger: true,
-      onClick: () => {
-        if (window.confirm(`确定删除「${p.title}」？将移入回收站，可恢复。`)) {
+      onClick: async () => {
+        if (
+          await confirmDialog({
+            message: `确定删除「${p.title}」？将移入回收站，可恢复。`,
+            danger: true,
+          })
+        ) {
           run(() => deletePost(p.id), "已移入回收站");
         }
       },
@@ -180,8 +186,13 @@ export function PostsTable({
             type="button"
             disabled={pending}
             className={BTN_DANGER}
-            onClick={() => {
-              if (window.confirm(`彻底删除「${p.title}」？此操作不可恢复。`)) {
+            onClick={async () => {
+              if (
+                await confirmDialog({
+                  message: `彻底删除「${p.title}」？此操作不可恢复。`,
+                  danger: true,
+                })
+              ) {
                 run(() => purgePost(p.id), "已彻底删除");
               }
             }}
@@ -245,8 +256,13 @@ export function PostsTable({
             type="button"
             disabled={pending}
             className={BTN_DANGER}
-            onClick={() => {
-              if (window.confirm(`确定删除「${p.title}」？将移入回收站，可恢复。`)) {
+            onClick={async () => {
+              if (
+                await confirmDialog({
+                  message: `确定删除「${p.title}」？将移入回收站，可恢复。`,
+                  danger: true,
+                })
+              ) {
                 run(() => deletePost(p.id), "已移入回收站");
               }
             }}
@@ -270,8 +286,13 @@ export function PostsTable({
               type="button"
               disabled={pending}
               className={BTN}
-              onClick={() => {
-                if (window.confirm("清理回收站中删除超过 30 天的线报？")) {
+              onClick={async () => {
+                if (
+                  await confirmDialog({
+                    message: "清理回收站中删除超过 30 天的线报？",
+                    danger: true,
+                  })
+                ) {
                   run(() => purgeOldTrash(), "已清理 30 天前的回收站内容");
                 }
               }}
@@ -282,8 +303,13 @@ export function PostsTable({
               type="button"
               disabled={pending}
               className={BTN_DANGER}
-              onClick={() => {
-                if (window.confirm("确定清空回收站？所有已删除线报将被彻底删除，不可恢复。")) {
+              onClick={async () => {
+                if (
+                  await confirmDialog({
+                    message: "确定清空回收站？所有已删除线报将被彻底删除，不可恢复。",
+                    danger: true,
+                  })
+                ) {
                   run(() => emptyTrash(), "回收站已清空");
                 }
               }}
@@ -335,8 +361,13 @@ export function PostsTable({
               type="button"
               disabled={checkedIds.length === 0 || pending}
               className={BTN_DANGER}
-              onClick={() => {
-                if (window.confirm(`确定把选中的 ${checkedIds.length} 条移入回收站？`)) {
+              onClick={async () => {
+                if (
+                  await confirmDialog({
+                    message: `确定把选中的 ${checkedIds.length} 条移入回收站？`,
+                    danger: true,
+                  })
+                ) {
                   batch(batchDeletePosts, "已批量移入回收站");
                 }
               }}
@@ -418,8 +449,13 @@ export function PostsTable({
                               type="button"
                               disabled={pending}
                               className={BTN_DANGER}
-                              onClick={() => {
-                                if (window.confirm(`彻底删除「${p.title}」？此操作不可恢复。`)) {
+                              onClick={async () => {
+                                if (
+                                  await confirmDialog({
+                                    message: `彻底删除「${p.title}」？此操作不可恢复。`,
+                                    danger: true,
+                                  })
+                                ) {
                                   run(() => purgePost(p.id), "已彻底删除");
                                 }
                               }}

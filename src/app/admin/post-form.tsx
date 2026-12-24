@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import type { Category, PostValidity } from "@/lib/types";
+import { confirmDialog } from "@/components/confirm";
 import { PostContent } from "@/components/post-content";
 
 export type PostFormDefaults = {
@@ -73,6 +75,7 @@ export function PostForm({
 }) {
   const [dirty, setDirty] = useState(false);
   const [preview, setPreview] = useState<PreviewData | null>(null);
+  const router = useRouter();
   const submitting = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -233,7 +236,7 @@ export function PostForm({
             className="field mt-1.5"
           />
         </div>
-        <details className="border border-line-strong bg-paper px-4 py-3" open={Boolean(defaults.vendor || defaults.offerType || defaults.value)}>
+        <details className="border border-line-strong bg-paper px-4 py-3" open>
           <summary className="cursor-pointer text-[14px] font-medium">
             更多信息 <span className="font-normal text-ink-3">（选填，通用）</span>
           </summary>
@@ -341,7 +344,11 @@ export function PostForm({
           <a
             href={cancelHref}
             onClick={(e) => {
-              if (dirty && !window.confirm("有未保存的修改，确定离开？")) e.preventDefault();
+              if (!dirty) return;
+              e.preventDefault();
+              confirmDialog("有未保存的修改，确定离开？").then((ok) => {
+                if (ok) router.push(cancelHref);
+              });
             }}
             className="text-[13px] text-ink-3 hover:text-ink"
           >

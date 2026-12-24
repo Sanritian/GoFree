@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useTransition, type ReactNode } from "react";
+import { confirmDialog } from "./confirm";
 import { toast } from "./toast";
 
 /**
@@ -27,10 +28,11 @@ export function ActionForm({
     <form
       ref={formRef}
       className={className}
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
-        if (confirm && !window.confirm(confirm)) return;
-        const fd = new FormData(e.currentTarget);
+        const form = e.currentTarget;
+        if (confirm && !(await confirmDialog(confirm))) return;
+        const fd = new FormData(form);
         startTransition(async () => {
           try {
             await action(fd);

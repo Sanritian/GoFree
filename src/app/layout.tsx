@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { siteUrl } from "@/lib/settings";
 import { ToastHost } from "@/components/toast";
+import { ConfirmHost } from "@/components/confirm";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -31,6 +32,7 @@ export default function RootLayout({
       <body className="flex min-h-full flex-col font-sans">
         {children}
         <ToastHost />
+        <ConfirmHost />
       </body>
     </html>
   );
