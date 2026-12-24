@@ -1,7 +1,11 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { categories } from "@/db/schema";
+import { categories, posts, submissions } from "@/db/schema";
 import { containsBlockedKeyword, getBlocklist, isBlockedHost } from "./blocklist";
+import { normalizeUrl } from "./normalize";
+import { notifyNewSubmission } from "./notify";
+import { rateLimit } from "./rate-limit";
+import { getSettings } from "./settings";
 
 export type SubmissionValidity = "timed" | "longterm" | "oneshot";
 
@@ -21,6 +25,95 @@ export type CreateSubmissionInput = {
   tags?: string[];
   hasReferral?: boolean;
 };
+
+export type CreateSubmissionResult = {
+  ok: boolean;
+  error?: string;
+  id?: number;
+  /** 失败时建议的 HTTP 状态码（API 使用；网页表单忽略） */
+  status?: number;
+};
+
+type SubmitContext = { ip: string; userAgent: string };
+
+/**
+ * 提交线报核心流程（网页 Server Action 与公开 API 共用）：
+ * 开关检查 + IP 限频 + 字段校验 + 同链接去重 + 入库 + 通知。
+ * 蜜罐 / 填写时长等防刷校验由调用方按入口自行处理。
+ */
+export async function submitLinepost(
+  input: unknown,
+  ctx: SubmitContext,
+): Promise<CreateSubmissionResult> {
+  // 后台可暂停网友提交
+  const settings = await getSettings();
+  if (settings.submissionsEnabled === "0") {
+    return { ok: false, error: "暂时暂停网友提交，请稍后再试", status: 503 };
+  }
+
+  const rl = rateLimit(`submit:${ctx.ip}`, { limit: 3, windowMs: 10 * 60 * 1000 });
+  if (!rl.ok) {
+    return { ok: false, error: "提交太频繁了，请 10 分钟后再试", status: 429 };
+  }
+
+  const v = await validateSubmission(input);
+  if (!v.ok) {
+    return { ok: false, error: v.error, status: 400 };
+  }
+
+  // 同链接去重：已发布或待审中的链接不重复收录
+  const target = normalizeUrl(v.data.url);
+  const [allPosts, pendingSubs] = await Promise.all([
+    db
+      .select({ url: posts.url })
+      .from(posts)
+      .where(and(eq(posts.isDisabled, false))),
+    db
+      .select({ url: submissions.url })
+      .from(submissions)
+      .where(eq(submissions.status, "pending")),
+  ]);
+  if (allPosts.some((p) => normalizeUrl(p.url) === target)) {
+    return { ok: false, error: "这条活动链接已经收录过了，去首页看看", status: 409 };
+  }
+  if (pendingSubs.some((s) => normalizeUrl(s.url) === target)) {
+    return { ok: false, error: "这条链接已有人提交，正在审核中", status: 409 };
+  }
+
+  const [row] = await db
+    .insert(submissions)
+    .values({
+      title: v.data.title,
+      content: v.data.content,
+      url: v.data.url,
+      categoryId: v.data.categoryId,
+      nickname: v.data.nickname ?? null,
+      contact: v.data.contact ?? null,
+      validity: v.data.validity,
+      vendor: v.data.vendor ?? null,
+      offerType: v.data.offerType ?? null,
+      requirements: v.data.requirements?.length ? v.data.requirements.join(",") : null,
+      value: v.data.value ?? null,
+      code: v.data.code ?? null,
+      tags: v.data.tags?.length ? v.data.tags.join(",") : null,
+      hasReferral: v.data.hasReferral ?? false,
+      ip: ctx.ip,
+      userAgent: ctx.userAgent,
+      status: "pending",
+    })
+    .returning({ id: submissions.id });
+
+  // 通知（未配置渠道时静默跳过，失败不影响提交）
+  try {
+    await notifyNewSubmission(
+      `【新线报待审 #${row.id}】${v.data.title}\n分类：${v.data.categorySlug} · 类型：${v.data.validity}\n链接：${v.data.url}\n提交人：${v.data.nickname ?? "匿名网友"}\n审核后台：/admin`,
+    );
+  } catch {
+    // ignore
+  }
+
+  return { ok: true, id: row.id };
+}
 
 export type ValidationResult =
   | {
