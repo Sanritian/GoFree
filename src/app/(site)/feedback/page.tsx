@@ -3,7 +3,9 @@ import { NarrowSkeleton } from "@/components/skeleton";
 import { MaintenanceScreen } from "@/components/maintenance";
 import { getSettings } from "@/lib/settings";
 import { connection } from "next/server";
+import { redirect } from "next/navigation";
 import { getPublishedPosts } from "@/lib/posts";
+import { isSetupRequired } from "@/lib/admins";
 import { FeedbackForm } from "@/components/feedback-form";
 
 export const metadata = { title: "纠错反馈" };
@@ -24,6 +26,7 @@ export default function FeedbackPage({ searchParams }: { searchParams: SearchPar
 
 async function FeedbackContent({ searchParams }: { searchParams: SearchParams }) {
   await connection();
+  if (await isSetupRequired()) redirect("/setup");
   const settings = await getSettings();
   if (settings.maintenanceMode === "1") {
     return <MaintenanceScreen message={settings.maintenanceMessage} />;

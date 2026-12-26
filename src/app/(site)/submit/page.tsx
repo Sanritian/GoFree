@@ -4,7 +4,9 @@ import { NarrowSkeleton } from "@/components/skeleton";
 import { MaintenanceScreen } from "@/components/maintenance";
 import { getSettings } from "@/lib/settings";
 import { connection } from "next/server";
+import { redirect } from "next/navigation";
 import { getCategories } from "@/lib/categories";
+import { isSetupRequired } from "@/lib/admins";
 import { SubmitForm } from "@/components/submit-form";
 
 export const metadata = { title: "提交线报" };
@@ -23,6 +25,7 @@ export default function SubmitPage() {
 
 async function SubmitContent() {
   await connection();
+  if (await isSetupRequired()) redirect("/setup");
   const settings = await getSettings();
   if (settings.maintenanceMode === "1") {
     return <MaintenanceScreen message={settings.maintenanceMessage} />;

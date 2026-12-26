@@ -3,7 +3,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
 export const SESSION_COOKIE = "gofree_admin";
-const SESSION_TTL_MS = 7 * 24 * 3600 * 1000;
+export const SESSION_MAX_AGE_SECONDS = 7 * 24 * 3600;
+const SESSION_TTL_MS = SESSION_MAX_AGE_SECONDS * 1000;
 
 /**
  * 会话签名密钥：优先读环境变量 AUTH_SECRET；
@@ -39,9 +40,23 @@ function sign(payload: string): string {
   return createHmac("sha256", secret()).update(payload).digest("base64url");
 }
 
-export function createSessionToken(username: string, now = Date.now()): string {
+export type SessionTokenData = {
+  adminId?: number;
+  username: string;
+  version?: number;
+};
+
+export function createSessionToken(
+  admin: { id: number; username: string; sessionVersion: number },
+  now = Date.now(),
+): string {
   const payload = Buffer.from(
-    JSON.stringify({ u: username, exp: now + SESSION_TTL_MS }),
+    JSON.stringify({
+      id: admin.id,
+      u: admin.username,
+      v: admin.sessionVersion,
+      exp: now + SESSION_TTL_MS,
+    }),
   ).toString("base64url");
   return `${payload}.${sign(payload)}`;
 }
@@ -49,7 +64,7 @@ export function createSessionToken(username: string, now = Date.now()): string {
 export function verifySessionToken(
   token: string | undefined,
   now = Date.now(),
-): { username: string } | null {
+): SessionTokenData | null {
   if (!token) return null;
   const dot = token.lastIndexOf(".");
   if (dot <= 0) return null;
@@ -60,11 +75,36 @@ export function verifySessionToken(
   const b = Buffer.from(expected);
   if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
   try {
-    const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
-      u?: string;
-      exp?: number;
+    const data = JSON.parse(
+      Buffer.from(payload, "base64url").toString("utf8"),
+    ) as {
+      id?: unknown;
+      u?: unknown;
+      v?: unknown;
+      exp?: unknown;
     };
-    if (!data.u || typeof data.exp !== "number" || data.exp < now) return null;
+    if (
+      typeof data.u !== "string" ||
+      !data.u ||
+      typeof data.exp !== "number" ||
+      data.exp < now
+    ) {
+      return null;
+    }
+    if (data.id !== undefined || data.v !== undefined) {
+      if (
+        typeof data.id !== "number" ||
+        !Number.isInteger(data.id) ||
+        data.id <= 0 ||
+        typeof data.v !== "number" ||
+        !Number.isInteger(data.v) ||
+        data.v < 1
+      ) {
+        return null;
+      }
+      return { adminId: data.id, username: data.u, version: data.v };
+    }
+    // 升级前签发的旧 token（只有用户名）：保留解析能力，由 auth 层校验账号
     return { username: data.u };
   } catch {
     return null;

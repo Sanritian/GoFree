@@ -2,7 +2,9 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { redirect } from "next/navigation";
 import { getPostById, getPublishedPosts } from "@/lib/posts";
+import { isSetupRequired } from "@/lib/admins";
 import { toPostView } from "@/components/post-view";
 import { PostStatus, SourceTag, VerifiedMark } from "@/components/post-item";
 import { PostContent } from "@/components/post-content";
@@ -53,6 +55,7 @@ export default function PostPage({ params }: { params: Params }) {
 
 async function PostContentWrapper({ params }: { params: Params }) {
   await connection();
+  if (await isSetupRequired()) redirect("/setup");
   const settings = await getSettings();
   if (settings.maintenanceMode === "1") {
     return <MaintenanceScreen message={settings.maintenanceMessage} />;

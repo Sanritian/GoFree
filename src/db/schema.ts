@@ -114,6 +114,21 @@ export const settings = sqliteTable("settings", {
   value: text("value").notNull(),
 });
 
+export const admins = sqliteTable("admins", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  username: text("username").notNull().unique(),
+  /** scrypt 加盐哈希，格式见 src/lib/password.ts */
+  passwordHash: text("password_hash").notNull(),
+  /** 会话版本：修改/重置密码后递增，使旧会话立即失效 */
+  sessionVersion: integer("session_version").notNull().default(1),
+  createdAt: integer("created_at", { mode: "timestamp" })
+    .notNull()
+    .default(sql`(unixepoch())`),
+  updatedAt: integer("updated_at", { mode: "timestamp" })
+    .notNull()
+    .default(sql`(unixepoch())`),
+});
+
 export const auditLogs = sqliteTable("audit_logs", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   actor: text("actor").notNull().default("admin"),
@@ -129,3 +144,4 @@ export const auditLogs = sqliteTable("audit_logs", {
 export type PostRow = typeof posts.$inferSelect;
 export type SubmissionRow = typeof submissions.$inferSelect;
 export type CategoryRow = typeof categories.$inferSelect;
+export type AdminRow = typeof admins.$inferSelect;

@@ -57,6 +57,13 @@
       "when": 1798028863326,
       "tag": "0007_spicy_hairball",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1798276813079,
+      "tag": "0008_real_peter_parker",
+      "breakpoints": true
     }
   ]
 }

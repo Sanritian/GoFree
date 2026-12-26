@@ -35,6 +35,12 @@ const ACTION_LABEL: Record<string, string> = {
   update_category: "修改分类",
   delete_category: "删除分类",
   import_csv: "CSV 导入",
+  setup_admin: "初始化管理员",
+  create_admin: "新增管理员",
+  update_admin_username: "修改管理员用户名",
+  change_admin_password: "修改自己密码",
+  reset_admin_password: "重置管理员密码",
+  delete_admin: "删除管理员",
 };
 
 const TARGET_LABEL: Record<string, string> = {
@@ -43,6 +49,7 @@ const TARGET_LABEL: Record<string, string> = {
   feedback: "反馈",
   category: "分类",
   settings: "设置",
+  admin: "管理员",
 };
 
 export async function LogsSection() {

@@ -1,8 +1,10 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
+import { redirect } from "next/navigation";
 import { getPublishedPosts } from "@/lib/posts";
 import { getCategories } from "@/lib/categories";
+import { isSetupRequired } from "@/lib/admins";
 import { toPostView } from "@/components/post-view";
 import { FeaturedSection } from "@/components/featured";
 import { TimelineList } from "@/components/timeline-list";
@@ -31,6 +33,7 @@ function firstParam(v: string | string[] | undefined): string {
 
 async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
   await connection();
+  if (await isSetupRequired()) redirect("/setup");
   const settings = await getSettings();
   if (settings.maintenanceMode === "1") {
     return <MaintenanceScreen message={settings.maintenanceMessage} />;

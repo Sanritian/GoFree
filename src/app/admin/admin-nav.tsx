@@ -4,13 +4,14 @@ import { PlusIcon } from "@/components/icons";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { ShortcutHelp } from "./shortcut-help";
 
-export type AdminTab = "pending" | "posts" | "categories" | "records" | "settings";
+export type AdminTab = "pending" | "posts" | "categories" | "records" | "accounts" | "settings";
 
 const TABS: { key: AdminTab; href: string; label: string }[] = [
   { key: "pending", href: "/admin", label: "待审队列" },
   { key: "posts", href: "/admin/posts", label: "线报管理" },
   { key: "categories", href: "/admin/categories", label: "分类管理" },
   { key: "records", href: "/admin/records", label: "记录" },
+  { key: "accounts", href: "/admin/accounts", label: "账号管理" },
   { key: "settings", href: "/admin/settings", label: "设置" },
 ];
 

@@ -58,7 +58,7 @@ npm install
 
 # 2. 配置环境变量
 cp .env.example .env.local
-# 修改 ADMIN_USERNAME / ADMIN_PASSWORD（AUTH_SECRET 可不填，会自动生成）
+# 首次部署无需填写管理员账号（启动后按引导在 /setup 创建管理员）；AUTH_SECRET 可不填，会自动生成
 
 # 3. 建库与示例数据
 npm run db:migrate
@@ -69,7 +69,7 @@ npm run dev
 ```
 
 - 前台：<http://localhost:3000>
-- 后台：<http://localhost:3000/admin>（账号见 `.env.local` 的 `ADMIN_USERNAME` / `ADMIN_PASSWORD`）
+- 后台：<http://localhost:3000/admin>（首次部署会引导到 `/setup` 创建第一个管理员；之后可在后台「账号管理」中维护管理员账号和密码）
 
 ---
 
@@ -78,8 +78,7 @@ npm run dev
 | 变量 | 必填 | 说明 |
 |---|---|---|
 | `DATABASE_URL` | 是 | 默认 `file:data/gofree.db`；使用 Turso 时改为 `libsql://...` |
-| `ADMIN_USERNAME` | 是 | 审核后台登录用户名 |
-| `ADMIN_PASSWORD` | 是 | 审核后台登录密码 |
+| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | 否 | 旧版部署兼容/引导管理员：仅在数据库还没有任何管理员时生效，首次访问会自动以哈希形式入库；已有管理员后不再覆盖库内账号。新部署建议留空，改用 `/setup` 页面创建管理员 |
 | `AUTH_SECRET` | 否 | 会话签名密钥；留空会自动生成并保存到 `data/.auth-secret`，一般无需填写 |
 | `NEXT_PUBLIC_SITE_URL` | 部署必填 | 站点对外地址，用于 sitemap / RSS / OpenGraph，如 `https://example.com` |
 | `NEXT_PUBLIC_SITE_LAUNCH_DATE` | 否 | 「第 N 期」起算日期，默认 `2026-12-23`；后台站点设置可覆盖 |
@@ -88,6 +87,8 @@ npm run dev
 | `AI_API_BASE` / `AI_API_KEY` / `AI_MODEL` | 否 | AI 预审辅助，兼容 OpenAI Chat Completions 接口 |
 
 > 通知与 AI 接口也可以直接在后台「设置」里填写；环境变量优先。
+
+> **首次部署与账号管理**：打开站点会自动进入 `/setup` 初始化页面，创建第一个管理员账号和密码；创建完成后 `/setup` 自动关闭并跳转登录页。已有部署登录后台进入「账号管理」，可以新增管理员、修改用户名、修改/重置密码和删除账号（至少保留一个管理员；修改或重置密码会使该账号原有登录会话失效）。
 
 ---
 
@@ -174,7 +175,7 @@ docker compose version
 
 ```bash
 cp .env.example .env.local
-# 修改 ADMIN_USERNAME、ADMIN_PASSWORD（NEXT_PUBLIC_SITE_URL 见下方）
+# 首次部署无需设置管理员账号，启动后打开页面按引导在 /setup 创建管理员（NEXT_PUBLIC_SITE_URL 见下方）
 ```
 
 `NEXT_PUBLIC_SITE_URL` 会在构建时写入页面，通过 `.env` 或当前 shell 变量传给 compose：
@@ -192,7 +193,9 @@ docker compose ps
 docker compose logs --tail=100 -f gofree
 ```
 
-容器启动时会自动执行数据库迁移；访问 `http://服务器公网IP:3000`，后台为 `/admin`。默认端口 3000，可用 `.env` 里的 `GOFREE_PORT` 修改。服务器防火墙 / 云安全组需要放行对应端口。
+容器启动时会自动执行数据库迁移；访问 `http://服务器公网IP:3000`，首次部署会引导到 `/setup` 设置管理员账号和密码，之后后台为 `/admin`。默认端口 3000，可用 `.env` 里的 `GOFREE_PORT` 修改。服务器防火墙 / 云安全组需要放行对应端口。
+
+> 从旧版本升级时如仍保留 `.env.local` 的 `ADMIN_USERNAME` / `ADMIN_PASSWORD`，首次访问会自动将原管理员账号哈希入库并跳过 `/setup`，原账号密码可继续登录；登录后可在后台「账号管理」修改。
 
 | 操作 | 命令 |
 |---|---|
