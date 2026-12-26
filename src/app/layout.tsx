@@ -6,10 +6,7 @@ import { ConfirmHost } from "@/components/confirm";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
-  title: {
-    default: "羊毛线报站 · 今日优惠线报",
-    template: "%s · 羊毛线报站",
-  },
+  title: "羊毛线报站 · 今日优惠线报",
   description:
     "每日人工审核的优惠线报：电商优惠券、话费流量、出行优惠、游戏福利、银行活动，看完就能薅。",
   alternates: {
